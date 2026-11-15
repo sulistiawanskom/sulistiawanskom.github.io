@@ -5,7 +5,11 @@ export function createProjectFilter(projects) {
       project.title,
       project.category,
       project.description,
-      project.stack.join(' '),
+      project.features.join(' '),
+      project.caseStudy.challenge,
+      project.caseStudy.approach,
+      project.caseStudy.outcome,
+      project.links.map((link) => link.label).join(' '),
     ]
       .join(' ')
       .toLocaleLowerCase('id'),

@@ -1,112 +1,196 @@
 [
   {
-    "title": "SISTEM INFORMASI MANAJEMEN MARKAZ YATIM",
+    "title": "Sistem Informasi Manajemen Markaz Yatim",
     "category": "Full Stack",
     "year": "2025",
     "role": "Full Stack Developer & Project Lead",
-    "type": "render",
-    "media": "https://github.com/wawancellcomp",
     "description": "Aplikasi web terpadu untuk manajemen data anak asuh, operasional lintas divisi, pelaporan keuangan, dan administrasi di Yayasan Markaz Yatim Duafa Qurani.",
-    "stack": ["React", "Node.js", "MySQL"],
-    "visual": "markaz"
+    "image": "./Asset/img/projects/markaz-management.webp",
+    "alt": "Pratinjau dashboard sistem informasi manajemen Markaz Yatim",
+    "features": ["React", "Node.js", "MySQL", "Administrasi yayasan"],
+    "links": [
+      { "label": "LIHAT PROFIL WAWANCELLCOMP DI GITHUB", "url": "https://github.com/wawancellcomp" }
+    ],
+    "caseStudy": {
+      "challenge": "Pengelolaan data anak asuh, aktivitas lintas divisi, administrasi, dan laporan keuangan membutuhkan alur yang terintegrasi.",
+      "approach": "Membangun aplikasi web dengan React, Node.js, dan MySQL untuk menyatukan alur data dan kebutuhan operasional yayasan.",
+      "outcome": "Portofolio publik menjelaskan ruang lingkup dan teknologi sistem. Metrik dampak operasional tidak dicantumkan."
+    }
   },
   {
-    "title": "WAWANCELLCOMP ENTERPRISE POS & INVENTORY",
+    "title": "Wawancellcomp Enterprise POS & Inventory",
     "category": "Web App",
     "year": "2024",
     "role": "Founder & Full Stack Developer",
-    "type": "website",
-    "media": "https://github.com/wawancellcomp",
     "description": "Sistem Point of Sales, pelacakan stok suku cadang, servis komputer dan seluler, serta laporan operasional Wawancellcomp.",
-    "stack": ["PHP", "MySQL", "JavaScript"],
-    "visual": "pos"
+    "image": "./Asset/img/projects/wawancellcomp-pos.webp",
+    "alt": "Pratinjau dashboard Point of Sales dan inventaris Wawancellcomp",
+    "features": ["PHP", "MySQL", "JavaScript", "Penjualan & inventaris"],
+    "links": [
+      { "label": "LIHAT PROFIL WAWANCELLCOMP DI GITHUB", "url": "https://github.com/wawancellcomp" }
+    ],
+    "caseStudy": {
+      "challenge": "Penjualan, inventaris suku cadang, layanan servis perangkat, dan pelaporan perlu ditangani dalam satu alur operasional.",
+      "approach": "Mengembangkan sistem POS dan inventaris berbasis PHP, MySQL, dan JavaScript untuk mendukung transaksi, servis, dan pencatatan stok.",
+      "outcome": "Portofolio publik menjelaskan modul utama dan teknologi yang digunakan. Metrik dampak operasional tidak dicantumkan."
+    }
   },
   {
-    "title": "PORTAL OPERASIONAL & EVALUASI LINTAS DIVISI",
+    "title": "Portal Operasional & Evaluasi Lintas Divisi",
     "category": "Operasional",
     "year": "2025",
     "role": "Manajer Operasional & System Architect",
-    "type": "website",
-    "media": "https://github.com/wawancellcomp",
     "description": "Dashboard pemantauan KPI, jadwal kerja SDM, dan koordinasi program kerja antar-divisi berbasis web.",
-    "stack": ["Dashboard", "SDLC", "Operations"],
-    "visual": "operations"
+    "image": "./Asset/img/projects/operations-portal.webp",
+    "alt": "Pratinjau portal operasional dengan ringkasan program dan evaluasi",
+    "features": ["Dashboard", "SDLC", "Operations", "Koordinasi lintas divisi"],
+    "links": [
+      { "label": "LIHAT PROFIL WAWANCELLCOMP DI GITHUB", "url": "https://github.com/wawancellcomp" }
+    ],
+    "caseStudy": {
+      "challenge": "Pemantauan KPI, jadwal kerja, dan koordinasi program membutuhkan gambaran lintas divisi yang mudah ditinjau.",
+      "approach": "Merancang portal operasional dengan ringkasan program dan evaluasi untuk membantu mengoordinasikan aktivitas antar-divisi.",
+      "outcome": "Portofolio publik menjelaskan fokus portal pada KPI, jadwal, dan program. Metrik dampak operasional tidak dicantumkan."
+    }
   },
   {
-    "title": "RESTFUL API GATEWAY & AUTHENTICATION SERVICE",
+    "title": "RESTful API Gateway & Authentication Service",
     "category": "Backend & API",
     "year": "2025",
     "role": "Backend Engineer",
-    "type": "website",
-    "media": "https://github.com/wawancellcomp",
     "description": "Layanan backend modular dengan autentikasi token, manajemen role dan permission bertingkat, serta integrasi basis data.",
-    "stack": ["Node.js", "REST API", "JWT"],
-    "visual": "api"
+    "image": "./Asset/img/projects/api-gateway.webp",
+    "alt": "Pratinjau dashboard layanan API dengan modul autentikasi, gateway, dan basis data",
+    "features": ["Node.js", "REST API", "JWT", "Role & permission"],
+    "links": [
+      { "label": "LIHAT PROFIL WAWANCELLCOMP DI GITHUB", "url": "https://github.com/wawancellcomp" }
+    ],
+    "caseStudy": {
+      "challenge": "Aplikasi yang terhubung membutuhkan layanan backend terstruktur dengan autentikasi dan pengaturan akses yang jelas.",
+      "approach": "Menyusun layanan modular berbasis Node.js dan REST API, menggunakan token JWT serta pengelolaan role dan permission.",
+      "outcome": "Portofolio publik menjelaskan rancangan autentikasi dan akses layanan. Metrik pemakaian maupun keamanan tidak dicantumkan."
+    }
   },
   {
-    "title": "SISTEM AKADEMIK & ARSIP DIGITAL",
+    "title": "Sistem Akademik & Arsip Digital",
     "category": "Sistem Informasi",
     "year": "2026",
     "role": "Full Stack Developer",
-    "type": "website",
-    "media": "https://github.com/wawancellcomp",
     "description": "Aplikasi pengelolaan dokumen, surat-menyurat, dan pengarsipan terpusat dengan pencarian cepat serta kontrol akses pengguna.",
-    "stack": ["Laravel", "MySQL", "Search"],
-    "visual": "archive"
+    "image": "./Asset/img/projects/academic-archive.webp",
+    "alt": "Pratinjau aplikasi sistem akademik dan pengarsipan dokumen digital",
+    "features": ["Laravel", "MySQL", "Pencarian dokumen", "Kontrol akses"],
+    "links": [
+      { "label": "LIHAT PROFIL WAWANCELLCOMP DI GITHUB", "url": "https://github.com/wawancellcomp" }
+    ],
+    "caseStudy": {
+      "challenge": "Dokumen akademik dan surat-menyurat perlu tersimpan terpusat, mudah dicari, dan terlindungi dengan akses pengguna.",
+      "approach": "Mengembangkan aplikasi Laravel dan MySQL untuk pengelolaan dokumen, pengarsipan, pencarian, serta kontrol akses.",
+      "outcome": "Portofolio publik menjelaskan ruang lingkup pengelolaan arsip dan pencarian. Metrik penggunaan tidak dicantumkan."
+    }
   },
   {
-    "title": "DASHBOARD MONITORING PROGRAM & KPI",
+    "title": "Dashboard Monitoring Program & KPI",
     "category": "Frontend UI",
     "year": "2024",
     "role": "Frontend Developer",
-    "type": "website",
-    "media": "https://github.com/wawancellcomp",
     "description": "Antarmuka ringkas untuk membaca progres program, metrik kinerja, dan ringkasan aktivitas dalam satu tampilan.",
-    "stack": ["React", "JavaScript", "CSS"],
-    "visual": "dashboard"
+    "image": "./Asset/img/projects/program-dashboard.webp",
+    "alt": "Pratinjau dashboard metrik program, progres, dan ringkasan aktivitas",
+    "features": ["React", "JavaScript", "CSS", "Visualisasi KPI"],
+    "links": [
+      { "label": "LIHAT PROFIL WAWANCELLCOMP DI GITHUB", "url": "https://github.com/wawancellcomp" }
+    ],
+    "caseStudy": {
+      "challenge": "Progres program, metrik kinerja, dan aktivitas perlu dirangkum agar mudah dipahami dalam satu antarmuka.",
+      "approach": "Menyusun dashboard frontend berbasis React, JavaScript, dan CSS dengan fokus pada ringkasan progres dan indikator kinerja.",
+      "outcome": "Portofolio publik menjelaskan fokus antarmuka pada monitoring program dan KPI. Metrik dampak tidak dicantumkan."
+    }
   },
   {
-    "title": "PORTAL DATA & PELAPORAN LEMBAGA",
+    "title": "Laundry QU — Portal Pelanggan",
+    "category": "Layanan Digital",
+    "role": "Full Stack Developer & Integrator Operasional",
+    "description": "Portal pelanggan untuk menjelajahi layanan, memperkirakan biaya, mengajukan jemput-antar, dan melacak cucian.",
+    "image": "./Asset/img/projects/laundry-qu.webp",
+    "alt": "Halaman utama Laundry QU dengan informasi layanan dan pemesanan",
+    "features": ["Katalog layanan & simulasi harga", "Permintaan jemput-antar", "Pelacakan nota & QR", "Akun member"],
+    "links": [
+      { "label": "BUKA LAUNDRY QU", "url": "https://laundryqu.github.io/" }
+    ],
+    "caseStudy": {
+      "challenge": "Pelanggan perlu menemukan informasi layanan dan harga, mengajukan penjemputan, lalu memeriksa status cucian tanpa harus datang ke gerai.",
+      "approach": "Menyatukan katalog, simulasi biaya, permintaan kurir berbasis lokasi, dan pelacakan nota/QR dalam satu portal.",
+      "outcome": "Situs menyediakan alur layanan mandiri dari pencarian informasi hingga pelacakan pesanan. Angka dampak operasional belum tersedia untuk dipublikasikan."
+    }
+  },
+  {
+    "title": "Yayasan Markaz Yatim Duafa Qurani",
     "category": "Sistem Informasi",
-    "year": "2023",
-    "role": "System Analyst & Full Stack Developer",
-    "type": "website",
-    "media": "https://github.com/wawancellcomp",
-    "description": "Portal pengelolaan data dan pelaporan terstruktur yang membantu administrasi lembaga serta koordinasi lintas tim.",
-    "stack": ["PHP", "MySQL", "Reporting"],
-    "visual": "reports"
+    "role": "Pengembang Sistem Informasi",
+    "description": "Situs informasi yayasan yang memperkenalkan program, berita, kegiatan, donasi, dan layanan pendidikan.",
+    "image": "./Asset/img/projects/markaz-yatim.webp",
+    "alt": "Beranda situs Yayasan Markaz Yatim Duafa Qurani",
+    "features": ["Informasi program & kegiatan", "Berita dan pengumuman", "Informasi donasi", "Akses ke layanan yayasan"],
+    "links": [
+      { "label": "BUKA SITUS MARKAZ", "url": "https://wansulistiawan.github.io/markaz/" }
+    ],
+    "caseStudy": {
+      "challenge": "Informasi yayasan, program pendidikan, kegiatan sosial, dan cara berdonasi perlu mudah ditemukan oleh keluarga, relawan, serta masyarakat.",
+      "approach": "Menyusun halaman publik dengan navigasi untuk program, kabar yayasan, pendidikan, donasi, dan informasi lembaga.",
+      "outcome": "Situs menjadi titik akses publik untuk informasi dan program yayasan. Modul internal yang memerlukan akun tidak ditampilkan sebagai halaman publik."
+    }
   },
   {
-    "title": "SISTEM PENCATATAN LAYANAN & INVENTARIS",
-    "category": "Web App",
-    "year": "2023",
+    "title": "Canon-iPad Booth",
+    "category": "Kreatif",
     "role": "Full Stack Developer",
-    "type": "website",
-    "media": "https://github.com/wawancellcomp",
-    "description": "Alur pencatatan layanan, inventaris, dan status pekerjaan untuk menjaga informasi operasional tetap rapi dan mudah ditelusuri.",
-    "stack": ["Laravel", "SQL", "Workflow"],
-    "visual": "inventory"
+    "description": "Situs layanan photobooth untuk melihat paket, galeri, voucher, testimoni, dan informasi pemesanan.",
+    "image": "./Asset/img/projects/photoboothku.webp",
+    "alt": "Beranda Photoboothku dengan informasi layanan photobooth",
+    "features": ["Paket layanan", "Galeri hasil", "Voucher", "Akun & testimoni pelanggan"],
+    "links": [
+      { "label": "BUKA PHOTOBOOTHKU", "url": "https://photoboothku.github.io/" }
+    ],
+    "caseStudy": {
+      "challenge": "Calon pelanggan membutuhkan cara yang ringkas untuk memahami pilihan paket, melihat contoh hasil, dan menemukan informasi penawaran.",
+      "approach": "Menghadirkan halaman layanan dengan paket, galeri, voucher, testimoni, dan akses akun pelanggan.",
+      "outcome": "Informasi layanan dan materi visual dapat dijelajahi melalui satu situs. Data transaksi atau hasil bisnis tidak diklaim tanpa pengukuran."
+    }
   },
   {
-    "title": "REST API INTEGRASI DATA & NOTIFIKASI",
-    "category": "Backend & API",
-    "year": "2022",
-    "role": "Backend Developer",
-    "type": "website",
-    "media": "https://github.com/wawancellcomp",
-    "description": "Rancangan layanan integrasi untuk validasi masukan, pertukaran data, dan notifikasi pada alur aplikasi web.",
-    "stack": ["REST API", "PHP", "SQL"],
-    "visual": "integrations"
+    "title": "Laundry QU POS & Alur Operasional",
+    "category": "Operasional",
+    "role": "System Analyst & Full Stack Developer",
+    "description": "Aplikasi operasional laundry untuk kasir, status pengerjaan, pelunasan, piutang, inventaris, dan laporan.",
+    "image": "./Asset/img/projects/laundry-qu-pos.webp",
+    "alt": "Dasbor operasional Laundry QU POS",
+    "features": ["Kasir & nota", "Tahapan pengerjaan", "Pelunasan & piutang", "Inventaris dan laporan"],
+    "links": [
+      { "label": "BUKA LAUNDRY QU POS", "url": "https://laundryqu.github.io/pos.html" }
+    ],
+    "caseStudy": {
+      "challenge": "Proses kasir, status cucian, pembayaran, piutang, stok, dan pelaporan merupakan kebutuhan operasional yang saling berkaitan.",
+      "approach": "Mengelompokkan alur transaksi dan pekerjaan ke dalam dasbor dengan modul kasir, pelacakan status, pembayaran, inventaris, karyawan, dan laporan.",
+      "outcome": "Tangkapan layar studi kasus ini menampilkan placeholder; data pelanggan, staf, dan transaksi produksi tidak dipublikasikan."
+    }
   },
   {
-    "title": "WEBSITE PROFIL & LAYANAN WAWANCELLCOMP",
-    "category": "Frontend UI",
-    "year": "2021",
-    "role": "Founder & Web Developer",
-    "type": "website",
-    "media": "https://github.com/wawancellcomp",
-    "description": "Website profil digital untuk memperkenalkan layanan teknologi dan memudahkan calon pelanggan menemukan informasi bisnis.",
-    "stack": ["HTML", "CSS", "JavaScript"],
-    "visual": "website"
+    "title": "Portal Informasi Yayasan & Madrasah ABM",
+    "category": "Sistem Informasi",
+    "role": "System Analyst & Full Stack Developer",
+    "description": "Portal internal untuk kebutuhan administrasi yayasan dan madrasah, tersedia pada dua alamat publik dengan akses masuk.",
+    "image": "./Asset/img/projects/portal-abm.webp",
+    "alt": "Dua halaman masuk portal SISFO ABM dan MTS ABM",
+    "features": ["Akses berbasis akun", "Data lembaga & pegawai", "Jadwal dan kalender", "Administrasi dan laporan"],
+    "links": [
+      { "label": "PORTAL SISFO ABM", "url": "https://sisfoabm.github.io/" },
+      { "label": "PORTAL MTS ABM", "url": "https://mtsabm.github.io/" }
+    ],
+    "caseStudy": {
+      "challenge": "Administrasi yayasan dan madrasah memerlukan satu portal terstruktur untuk mengakses data dan kegiatan lembaga.",
+      "approach": "Portal menerapkan autentikasi sebelum menampilkan modul administrasi seperti data pegawai, jadwal, keuangan, kalender, dan tugas.",
+      "outcome": "Kedua alamat menampilkan halaman masuk yang serupa. Dashboard hanya dapat diverifikasi setelah autentikasi, sehingga studi kasus ini tidak mengklaim hasil dari area terbatas."
+    }
   }
 ]

@@ -1,0 +1,3207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#101522">
+    <meta name="description" content="Run, master ninja techniques, and defeat the Shogun in Pixel Ninja: The Last Seal.">
+    <meta property="og:title" content="Pixel Ninja: The Last Seal">
+    <meta property="og:description" content="A pixel-art ninja adventure. Challenge the Shogun and share your score.">
+    <meta property="og:image" content="https://wawancellcomp.github.io/Asset/img/projects/pixel-ninja-cover.svg">
+    <meta property="og:url" content="https://wawancellcomp.github.io/game.html">
+    <meta name="twitter:card" content="summary_large_image">
+    <title>Pixel Ninja: The Last Seal</title>
+    <style>
+        :root {
+            color-scheme: dark;
+            --page: #101522;
+            --panel: #1a2233;
+            --panel-raised: #222d42;
+            --line: rgba(192, 205, 230, 0.15);
+            --muted: #9eacc2;
+            --ink: #edf2fb;
+            --gold: #ffc857;
+            --cyan: #66e4e6;
+        }
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            background:
+                radial-gradient(ellipse at 50% -18%, rgba(71, 103, 158, 0.3), transparent 58%),
+                var(--page);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+            color: var(--ink);
+            padding: 24px 16px 36px;
+            overflow-x: hidden;
+            touch-action: manipulation;
+        }
+        .top-bar {
+            width: 100%;
+            max-width: 1040px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 14px;
+        }
+        .game-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 13px;
+            font-weight: 800;
+            letter-spacing: 0.13em;
+            color: var(--gold);
+            text-transform: uppercase;
+        }
+        .title-mark {
+            display: grid;
+            place-items: center;
+            width: 34px;
+            height: 34px;
+            border: 1px solid rgba(255, 200, 87, 0.35);
+            border-radius: 10px;
+            background: rgba(255, 200, 87, 0.1);
+            font-size: 17px;
+        }
+        .top-actions { display: flex; gap: 8px; }
+        .btn-mute {
+            min-height: 38px;
+            background: var(--panel);
+            color: var(--ink);
+            border: 1px solid var(--line);
+            padding: 0 12px;
+            border-radius: 9px;
+            font-family: inherit;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            cursor: pointer;
+        }
+        .btn-mute:hover, .btn-mute:focus-visible { border-color: var(--gold); }
+        .btn-mute:disabled { opacity: 0.45; cursor: not-allowed; }
+        #fullscreenStatus { min-height: 14px; color: var(--cyan); font-size: 10px; text-align: right; }
+        .rotate-hint { display: none; }
+        #game-wrapper {
+            position: relative;
+            width: 100%;
+            max-width: 1040px;
+            border: 1px solid rgba(192, 205, 230, 0.22);
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 24px 70px rgba(0, 0, 0, 0.38), 0 0 0 5px rgba(255, 255, 255, 0.025);
+            background: #000;
+        }
+        canvas {
+            display: block;
+            width: 100%;
+            height: auto;
+            image-rendering: pixelated;
+            touch-action: none;
+        }
+        .launch-screen, .result-screen {
+            position: absolute;
+            z-index: 4;
+            inset: 0;
+            display: grid;
+            place-items: center;
+            overflow: hidden;
+            background: rgba(8, 13, 24, 0.92);
+        }
+        .level-splash, .chakra-choice-screen {
+            position: absolute;
+            z-index: 3;
+            inset: 0;
+            display: grid;
+            place-items: center;
+            padding: 18px;
+            background: rgba(5, 9, 17, 0.82);
+            text-align: center;
+        }
+        .level-splash[hidden], .chakra-choice-screen[hidden] { display: none !important; }
+        .level-splash-card, .chakra-choice-card {
+            width: min(520px, 100%);
+            padding: 24px;
+            border: 1px solid rgba(255, 200, 87, 0.65);
+            border-radius: 16px;
+            background: rgba(12, 19, 34, 0.97);
+            box-shadow: 0 18px 55px rgba(0,0,0,.55);
+        }
+        .level-splash-kicker { color: var(--cyan); font-size: 11px; font-weight: 900; letter-spacing: .2em; }
+        .level-splash h2 { margin: 9px 0; color: var(--gold); font-size: clamp(30px, 7vw, 58px); letter-spacing: .08em; }
+        .level-splash p, .chakra-choice-card p { color: #d3dced; font-size: 14px; line-height: 1.55; }
+        .chakra-choice-card h2 { margin-bottom: 8px; color: var(--gold); font-size: 22px; }
+        .element-options { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; margin-top: 18px; }
+        .element-options button {
+            min-height: 42px;
+            border: 1px solid rgba(102,228,230,.38);
+            border-radius: 8px;
+            background: #202b40;
+            color: var(--ink);
+            font: inherit;
+            font-size: 11px;
+            font-weight: 800;
+            cursor: pointer;
+        }
+        .element-options button:hover, .element-options button:focus-visible { border-color: var(--gold); background: #34425b; }
+        .launch-screen[hidden], .result-screen[hidden], [hidden] { display: none !important; }
+        .launch-cover {
+            position: absolute;
+            inset: 0;
+            display: block;
+            width: 100%;
+            height: 100%;
+            padding: 0;
+            border: 0;
+            background: #101522;
+            cursor: pointer;
+        }
+        .launch-cover img { width: 100%; height: 100%; object-fit: cover; }
+        .launch-cover:hover img { filter: brightness(1.13); }
+        .launch-card, .result-card {
+            position: relative;
+            z-index: 2;
+            width: min(460px, calc(100% - 32px));
+            padding: 24px;
+            border: 1px solid rgba(255, 200, 87, 0.55);
+            border-radius: 16px;
+            background: rgba(12, 19, 34, 0.96);
+            box-shadow: 0 18px 55px rgba(0,0,0,0.5);
+            text-align: center;
+        }
+        .launch-card h2, .result-card h2 {
+            margin-bottom: 8px;
+            color: var(--gold);
+            font-size: clamp(20px, 4vw, 29px);
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+        }
+        .launch-card p, .result-card p { color: #c3cede; font-size: 13px; line-height: 1.5; }
+        .launch-card form { display: grid; gap: 12px; margin-top: 16px; }
+        .launch-card label { text-align: left; color: var(--cyan); font-size: 11px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+        .launch-card input {
+            width: 100%;
+            min-height: 46px;
+            padding: 0 13px;
+            border: 1px solid var(--line);
+            border-radius: 9px;
+            background: #101827;
+            color: var(--ink);
+            font: inherit;
+        }
+        .launch-card input:focus { outline: 2px solid var(--cyan); outline-offset: 2px; }
+        .game-action {
+            min-height: 44px;
+            padding: 0 18px;
+            border: 1px solid rgba(255, 200, 87, .6);
+            border-radius: 9px;
+            background: linear-gradient(135deg, #f3bd55, #d98b2a);
+            color: #171b26;
+            font: inherit;
+            font-size: 12px;
+            font-weight: 900;
+            letter-spacing: .12em;
+            text-transform: uppercase;
+            cursor: pointer;
+        }
+        .game-action:hover { filter: brightness(1.1); }
+        .loading-mark {
+            width: 42px;
+            height: 42px;
+            margin: 0 auto 15px;
+            border: 4px solid rgba(102,228,230,.2);
+            border-top-color: var(--cyan);
+            border-radius: 50%;
+            animation: load-spin .75s linear infinite;
+        }
+        @keyframes load-spin { to { transform: rotate(360deg); } }
+        .result-card { max-height: calc(100% - 24px); overflow-y: auto; }
+        .result-score { margin: 9px 0 18px; color: #fff; font: 900 clamp(32px, 8vw, 58px)/1 monospace; }
+        .result-actions { display: grid; gap: 9px; }
+        .share-options { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 10px; }
+        .share-options a, .share-options button {
+            min-height: 36px;
+            padding: 0 10px;
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            background: #202b40;
+            color: var(--ink);
+            font: inherit;
+            font-size: 11px;
+            font-weight: 700;
+            text-decoration: none;
+            cursor: pointer;
+        }
+        #shareStatus { min-height: 18px; margin-top: 8px; color: var(--cyan); font-size: 11px; }
+        .mission-panel {
+            width: 100%;
+            max-width: 1040px;
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) minmax(170px, 250px);
+            align-items: center;
+            gap: 24px;
+            margin-top: 14px;
+            padding: 17px 20px;
+            border: 1px solid var(--line);
+            border-radius: 13px;
+            background: linear-gradient(120deg, rgba(34, 45, 66, 0.92), rgba(26, 34, 51, 0.86));
+        }
+        .mission-eyebrow {
+            display: block;
+            margin-bottom: 5px;
+            color: var(--cyan);
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 0.17em;
+            text-transform: uppercase;
+        }
+        .mission-panel h1 {
+            margin-bottom: 5px;
+            font-size: clamp(16px, 2.4vw, 21px);
+            letter-spacing: -0.02em;
+        }
+        .mission-panel p { color: #bcc7d9; font-size: 13px; line-height: 1.55; }
+        .mission-goal {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            color: var(--muted);
+            font-size: 11px;
+            line-height: 1.45;
+        }
+        .progress-track {
+            height: 6px;
+            overflow: hidden;
+            border-radius: 99px;
+            background: rgba(7, 11, 18, 0.72);
+        }
+        .progress-fill {
+            width: 0;
+            height: 100%;
+            border-radius: inherit;
+            background: linear-gradient(90deg, #51c7ca, #ffc857);
+            transition: width 180ms ease-out;
+        }
+        .gamepad-container {
+            display: grid;
+            grid-template-columns: minmax(130px, 1fr) auto minmax(150px, 1.15fr);
+            align-items: center;
+            gap: 22px;
+            width: 100%;
+            max-width: 1040px;
+            margin-top: 12px;
+            padding: 18px 24px;
+            border: 1px solid rgba(192, 205, 230, 0.2);
+            border-radius: 28px;
+            background: linear-gradient(145deg, #29344a, #171f30 72%);
+            box-shadow: inset 0 2px 3px rgba(255,255,255,0.08), 0 12px 30px rgba(0,0,0,0.24);
+        }
+        .pad-group-left {
+            display: grid;
+            grid-template-columns: 58px 58px 58px;
+            grid-template-rows: 58px 58px 58px;
+            place-content: center;
+        }
+        .pad-meta {
+            display: grid;
+            gap: 9px;
+            align-content: center;
+            justify-items: center;
+        }
+        .pad-meta .btn-pad {
+            min-width: 62px;
+            min-height: 28px;
+            padding: 4px 8px;
+            border-radius: 999px;
+            background: #39465e;
+            font-size: 8px;
+            letter-spacing: .08em;
+        }
+        .pad-group-right {
+            display: grid;
+            grid-template-columns: repeat(3, 62px);
+            grid-template-rows: repeat(3, 62px);
+            place-content: center;
+            transform: rotate(-8deg);
+        }
+        .btn-pad {
+            min-width: 0;
+            min-height: 0;
+            padding: 5px;
+            border: 1px solid rgba(255,255,255,0.15);
+            border-bottom: 4px solid rgba(0,0,0,0.42);
+            font-family: inherit;
+            font-weight: 800;
+            font-size: 11px;
+            color: #ffffff;
+            cursor: pointer;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 3px;
+            touch-action: none;
+            transition: transform 0.08s ease, filter 0.12s ease;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-touch-callout: none;
+        }
+        .btn-pad:disabled { opacity: 0.3; cursor: not-allowed; filter: grayscale(1); }
+        .pad-direction {
+            border-radius: 9px;
+            background: linear-gradient(145deg, #47546b, #283448);
+            box-shadow: inset 0 1px rgba(255,255,255,0.12);
+        }
+        #btnJump { grid-column: 2; grid-row: 1; border-radius: 10px 10px 5px 5px; }
+        #btnCrouch { grid-column: 2; grid-row: 3; border-radius: 5px 5px 10px 10px; }
+        #btnDpadLeft { grid-column: 1; grid-row: 2; border-radius: 10px 5px 5px 10px; }
+        #btnDpadRight { grid-column: 3; grid-row: 2; border-radius: 5px 10px 10px 5px; }
+        .pad-center {
+            grid-column: 2;
+            grid-row: 2;
+            display: grid;
+            place-items: center;
+            background: #222c3f;
+            color: #91a0b7;
+            font-size: 9px;
+            font-weight: 900;
+            letter-spacing: 0.08em;
+        }
+        .pad-face {
+            width: 56px;
+            height: 56px;
+            align-self: center;
+            justify-self: center;
+            border-radius: 50%;
+            box-shadow: inset 0 2px 3px rgba(255,255,255,0.2), 0 4px 0 rgba(0,0,0,0.45);
+        }
+        #btnSlash { grid-column: 1; grid-row: 2; }
+        #btnThrow { grid-column: 2; grid-row: 1; }
+        #btnGun { grid-column: 3; grid-row: 2; }
+        #btnJumpAction { grid-column: 2; grid-row: 3; }
+        #btnKawarimi { grid-column: 1; grid-row: 1; }
+        #btnFireJutsu { grid-column: 3; grid-row: 1; }
+        .btn-shoulder { min-height: 44px; border-radius: 10px 10px 5px 5px; background: #53677d; }
+        .pad-face .face-label { font-size: 17px; line-height: 1; }
+        .btn-pad span.sub-key {
+            font-size: 8px;
+            opacity: 0.8;
+            font-weight: normal;
+        }
+        .btn-pad:active, .btn-pad.active-touch {
+            transform: translateY(2px);
+            border-bottom-width: 1px;
+            filter: brightness(1.2);
+        }
+        .pad-face:active, .pad-face.active-touch { transform: translateY(3px) rotate(8deg); }
+        button:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+
+        #btnJump, #btnJumpAction { background: linear-gradient(145deg, #21805d, #176247); }
+        #btnCrouch, #btnDpadLeft, #btnDpadRight { background: linear-gradient(145deg, #53677d, #394b61); }
+        .btn-slash { background: linear-gradient(145deg, #167ea6, #075b7d); }
+        .btn-kunai { background: linear-gradient(145deg, #d86b22, #a8470f); }
+        .btn-gun { background: linear-gradient(145deg, #794ab0, #573181); }
+        .btn-action-jump { background: linear-gradient(145deg, #21805d, #176247); }
+        .controls-panel {
+            margin-top: 12px;
+            background: rgba(26, 34, 51, 0.72);
+            border: 1px solid var(--line);
+            padding: 14px 18px;
+            border-radius: 12px;
+            width: 100%;
+            max-width: 1040px;
+            font-size: 12px;
+            line-height: 1.65;
+            color: #c3cede;
+        }
+        .controls-panel summary { color: var(--ink); font-weight: 800; cursor: pointer; }
+        .controls-panel ul { margin: 10px 0 0 18px; }
+        .controls-panel li + li { margin-top: 4px; }
+        .keyboard-controls {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 12px 20px;
+            width: 100%;
+            max-width: 1040px;
+            margin-top: 12px;
+            padding: 14px 18px;
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            background: rgba(26, 34, 51, 0.72);
+        }
+        .keyboard-controls h2 { color: var(--cyan); font-size: 11px; letter-spacing: .12em; text-transform: uppercase; }
+        .keyboard-bindings { display: flex; flex: 1; flex-wrap: wrap; gap: 8px; }
+        .key-binding { display: inline-flex; align-items: center; gap: 5px; color: #c3cede; font-size: 10px; }
+        .key-binding kbd {
+            min-width: 25px;
+            padding: 4px 6px;
+            border: 1px solid rgba(255,255,255,.2);
+            border-bottom-width: 3px;
+            border-radius: 5px;
+            background: #222d42;
+            color: #fff;
+            font: 800 10px "Courier New", monospace;
+            text-align: center;
+        }
+        .badge {
+            background: var(--panel-raised);
+            padding: 1px 5px;
+            border: 1px solid var(--line);
+            border-radius: 5px;
+            font-weight: bold;
+            color: #fff;
+        }
+
+        @media (max-width: 680px) {
+            body { padding: 14px 10px 24px; }
+            .top-bar { margin-bottom: 10px; }
+            .game-title { gap: 7px; font-size: 10px; letter-spacing: 0.08em; }
+            .title-mark { width: 30px; height: 30px; border-radius: 8px; }
+            .top-actions { gap: 5px; }
+            .btn-mute { min-height: 34px; padding: 0 8px; font-size: 9px; }
+            #game-wrapper { border-radius: 11px; }
+            .mission-panel { grid-template-columns: 1fr; gap: 12px; padding: 14px; }
+            .mission-panel p { font-size: 12px; }
+            .mission-goal { gap: 6px; }
+            .gamepad-container {
+                grid-template-columns: minmax(105px, 1fr) 48px minmax(125px, 1.15fr);
+                gap: 2px;
+                padding: 12px 4px;
+                border-radius: 22px;
+            }
+            .pad-group-left {
+                grid-template-columns: repeat(3, min(12vw, 48px));
+                grid-template-rows: repeat(3, min(12vw, 48px));
+            }
+            .pad-group-right {
+                grid-template-columns: repeat(3, min(12vw, 48px));
+                grid-template-rows: repeat(3, min(12vw, 48px));
+            }
+            .pad-face { width: 45px; height: 45px; }
+            .btn-pad { font-size: 9px; }
+            .btn-pad span.sub-key { font-size: 7px; }
+            .pad-meta .btn-pad { min-width: 44px; padding: 3px; font-size: 7px; }
+            .pad-meta { gap: 7px; }
+            .btn-shoulder { min-height: 39px; }
+            .launch-card, .result-card { padding: 18px; }
+            .controls-panel { padding: 12px 14px; }
+            .element-options { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+            .keyboard-controls { padding: 12px; }
+        }
+        @media (max-width: 370px) {
+            .game-title { gap: 4px; font-size: 8px; letter-spacing: 0; }
+            .title-mark { width: 24px; height: 24px; }
+            .top-bar { gap: 8px; }
+            .top-actions { gap: 4px; }
+            .btn-mute { min-height: 30px; padding: 0 4px; font-size: 7px; }
+            .pad-group-left {
+                grid-template-columns: repeat(3, 12vw);
+                grid-template-rows: repeat(3, 12vw);
+            }
+            .pad-group-right {
+                grid-template-columns: repeat(3, 12vw);
+                grid-template-rows: repeat(3, 12vw);
+            }
+            .pad-face { width: 11.5vw; height: 11.5vw; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { scroll-behavior: auto !important; transition-duration: 0.01ms !important; }
+        }
+        body:fullscreen {
+            width: 100vw;
+            height: 100dvh;
+            min-height: 0;
+            gap: 8px;
+            padding: 8px;
+            overflow: hidden;
+            background: #080c14;
+        }
+        body:fullscreen .top-bar { max-width: none; margin: 0; }
+        body:fullscreen #game-wrapper {
+            display: flex;
+            flex: 1;
+            flex-direction: column;
+            width: 100%;
+            max-width: none;
+            min-height: 0;
+            border-radius: 8px;
+        }
+        body:fullscreen canvas { width: 100%; height: auto; max-height: 100%; margin: auto; object-fit: contain; }
+        body:fullscreen .mission-panel { display: none; }
+        body:fullscreen .gamepad-container {
+            grid-template-columns: minmax(120px, 1fr) auto minmax(140px, 1fr);
+            max-width: 760px;
+            margin: 0 auto;
+            padding: 4px 12px;
+            border-radius: 16px;
+        }
+        body:fullscreen .pad-group-left { grid-template-columns: repeat(3, 36px); grid-template-rows: repeat(3, 36px); }
+        body:fullscreen .pad-group-right { grid-template-columns: repeat(3, 38px); grid-template-rows: repeat(3, 38px); }
+        body:fullscreen .pad-face { width: 34px; height: 34px; }
+        body:fullscreen .controls-panel, body:fullscreen .keyboard-controls { display: none; }
+        @media (orientation: portrait) {
+            body:fullscreen .rotate-hint {
+                position: fixed;
+                z-index: 10;
+                inset: 0;
+                display: grid;
+                place-items: center;
+                padding: 28px;
+                background: rgba(5, 9, 17, .96);
+                color: var(--ink);
+                font-size: 18px;
+                font-weight: 800;
+                text-align: center;
+                pointer-events: none;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="top-bar">
+        <div class="game-title"><span class="title-mark" aria-hidden="true">刃</span> PIXEL NINJA <span aria-hidden="true">/</span> THE LAST SEAL</div>
+        <div class="top-actions">
+            <button class="btn-mute" id="btnPause" type="button" aria-label="Pause game" disabled>START [P]</button>
+            <button class="btn-mute" id="btnMute" type="button" aria-pressed="false">SOUND: ON</button>
+            <button class="btn-mute" id="btnFullscreen" type="button" aria-label="Enter fullscreen landscape mode">FULLSCREEN [F]</button>
+        </div>
+        <p id="fullscreenStatus" role="status"></p>
+    </div>
+
+    <div id="game-wrapper">
+        <canvas id="gameCanvas" width="850" height="295" tabindex="0" aria-label="Pixel Ninja game arena" role="img"></canvas>
+        <section class="level-splash" id="levelSplash" hidden aria-live="assertive">
+            <div class="level-splash-card">
+                <span class="level-splash-kicker">MISSION UPDATED</span>
+                <h2 id="levelSplashTitle">LEVEL 02</h2>
+                <p id="levelSplashFeature">New skill unlocked.</p>
+            </div>
+        </section>
+        <section class="chakra-choice-screen" id="chakraChoiceScreen" hidden aria-label="Choose your elemental jutsu">
+            <div class="chakra-choice-card">
+                <span class="level-splash-kicker">LEVEL 11 TECHNIQUE</span>
+                <h2>Choose One Element</h2>
+                <p>This choice is permanent. Defeat ninjas to fill your Chakra and unleash your jutsu.</p>
+                <div class="element-options" id="elementOptions">
+                    <button type="button" data-element="FIRE">FIRE</button>
+                    <button type="button" data-element="WIND">WIND</button>
+                    <button type="button" data-element="WATER">WATER</button>
+                    <button type="button" data-element="EARTH">EARTH</button>
+                    <button type="button" data-element="LIGHTNING">LIGHTNING</button>
+                </div>
+            </div>
+        </section>
+        <section class="launch-screen" id="launchScreen" aria-label="Game start screen">
+            <button class="launch-cover" id="coverButton" type="button" aria-label="Enter Pixel Ninja: The Last Seal">
+                <img src="./Asset/img/projects/pixel-ninja-cover.svg" alt="Pixel Ninja faces the Shogun under a moonlit sky">
+            </button>
+            <div class="launch-card" id="loadingCard" hidden aria-live="polite">
+                <div class="loading-mark" aria-hidden="true"></div>
+                <h2>Loading Mission</h2>
+                <p>Preparing the arena...</p>
+            </div>
+            <div class="launch-card" id="characterCard" hidden>
+                <h2>Choose Your Ninja</h2>
+                <p>Your name will appear in the mission and score card.</p>
+                <form id="characterForm">
+                    <label for="characterName">Ninja Name</label>
+                    <input id="characterName" name="characterName" type="text" maxlength="18" autocomplete="nickname" placeholder="Enter your name" required>
+                    <button class="game-action" type="submit">Start Mission</button>
+                </form>
+            </div>
+        </section>
+        <section class="result-screen" id="resultScreen" hidden aria-label="Game over">
+            <div class="result-card">
+                <p id="resultPlayer">Ninja</p>
+                <h2>Game Over</h2>
+                <p>Total Score</p>
+                <div class="result-score" id="resultScore">0</div>
+                <div class="result-actions">
+                    <button class="game-action" id="shareScore" type="button">Share Score</button>
+                    <button class="game-action" id="playAgain" type="button">Play Again</button>
+                </div>
+                <div class="share-options" id="shareOptions" hidden>
+                    <a id="shareWhatsApp" target="_blank" rel="noreferrer">WhatsApp</a>
+                    <a id="shareX" target="_blank" rel="noreferrer">X</a>
+                    <a id="shareFacebook" target="_blank" rel="noreferrer">Facebook</a>
+                    <button id="downloadScoreCard" type="button">Download Score Card</button>
+                </div>
+                <p id="shareStatus" role="status"></p>
+            </div>
+        </section>
+    </div>
+
+    <div class="rotate-hint" aria-hidden="true">Rotate your device to landscape to play fullscreen.</div>
+
+    <section class="mission-panel" aria-live="polite">
+        <div>
+            <span class="mission-eyebrow" id="missionEyebrow">LEVEL 01 · CHAPTER 01</span>
+            <h1 id="missionTitle">The Lost Seal</h1>
+            <p id="missionStory">Defend your village and face the Shogun.</p>
+        </div>
+        <div class="mission-goal">
+            <span id="missionGoal">Next target: Shogun · 1,000 points</span>
+            <div class="progress-track" role="progressbar" aria-label="Progress to the Shogun" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                <div class="progress-fill" id="missionProgress"></div>
+            </div>
+            <span id="missionHint">Run, jump, and survive.</span>
+        </div>
+    </section>
+
+    <div class="gamepad-container" role="group" aria-label="Virtual game controller">
+        <div class="pad-group-left">
+            <button class="btn-pad pad-direction" id="btnJump" type="button" aria-label="Jump">
+                ▲<span class="sub-key">JUMP</span>
+            </button>
+            <button class="btn-pad pad-direction" id="btnDpadLeft" type="button" aria-label="Move left" disabled>
+                ◀
+            </button>
+            <div class="pad-center" aria-hidden="true">NINJA</div>
+            <button class="btn-pad pad-direction" id="btnDpadRight" type="button" aria-label="Move right" disabled>
+                ▶
+            </button>
+            <button class="btn-pad pad-direction" id="btnCrouch" type="button" aria-label="Crouch">
+                ▼<span class="sub-key">CROUCH</span>
+            </button>
+        </div>
+        <div class="pad-meta">
+            <button class="btn-pad" id="btnSelect" type="button" aria-label="Open instructions">SELECT</button>
+            <button class="btn-pad" id="btnStart" type="button" aria-label="Start or pause game">START</button>
+        </div>
+        <div class="pad-group-right">
+            <button class="btn-pad pad-face btn-shoulder" id="btnKawarimi" type="button" aria-label="Kawarimi" title="Unlocked at Level 9" disabled>
+                <span class="face-label">L1</span><span class="sub-key">KAWARIMI</span>
+            </button>
+            <button class="btn-pad pad-face btn-kunai" id="btnThrow" type="button" aria-label="Throw kunai" title="Unlocked at Level 3" disabled>
+                <span class="face-label">Y</span><span class="sub-key">KUNAI</span>
+            </button>
+            <button class="btn-pad pad-face btn-slash" id="btnSlash" type="button" aria-label="Slash and parry" title="Unlocked at Level 2" disabled>
+                <span class="face-label">X</span><span class="sub-key">SLASH</span>
+            </button>
+            <button class="btn-pad pad-face btn-gun" id="btnGun" type="button" aria-label="Fire weapon" title="Unlocked at Level 4" disabled>
+                <span class="face-label">B</span><span class="sub-key">FIRE</span>
+            </button>
+            <button class="btn-pad pad-face btn-action-jump" id="btnJumpAction" type="button" aria-label="Jump">
+                <span class="face-label">A</span><span class="sub-key">JUMP</span>
+            </button>
+            <button class="btn-pad pad-face btn-shoulder" id="btnFireJutsu" type="button" aria-label="Elemental jutsu" title="Unlocked at Level 11 after choosing an element and charging Chakra" disabled>
+                <span class="face-label">R1</span><span class="sub-key">JUTSU</span>
+            </button>
+        </div>
+    </div>
+
+    <section class="keyboard-controls" aria-label="Physical keyboard controls">
+        <h2>Keyboard Controls</h2>
+        <div class="keyboard-bindings">
+            <span class="key-binding"><kbd>SPACE</kbd> <kbd>W</kbd> <kbd>↑</kbd> Jump</span>
+            <span class="key-binding"><kbd>S</kbd> <kbd>↓</kbd> Crouch / move down</span>
+            <span class="key-binding"><kbd>A</kbd> <kbd>D</kbd> Move (Level 11+)</span>
+            <span class="key-binding"><kbd>Z</kbd> Slash</span>
+            <span class="key-binding"><kbd>X</kbd> Kunai</span>
+            <span class="key-binding"><kbd>C</kbd> Firearm</span>
+            <span class="key-binding"><kbd>SHIFT</kbd> Kawarimi</span>
+            <span class="key-binding"><kbd>V</kbd> Jutsu</span>
+            <span class="key-binding"><kbd>P</kbd> Pause</span>
+            <span class="key-binding"><kbd>F</kbd> Fullscreen</span>
+        </div>
+    </section>
+
+    <details class="controls-panel" id="instructions" lang="id">
+        <summary>Panduan misi, aturan, dan kontrol</summary>
+        <ul>
+            <li><b>Progresi:</b> kalahkan Shogun atau bertahan sampai ia kabur untuk membuka level berikutnya. Shogun yang kabur tidak memberi bonus poin atau hadiah boss.</li>
+            <li><b>Level:</b> level 1 memiliki pohon, burung, dan Shogun yang melempar shuriken kecil. Level 2 membuka tebas/tangkis. Level 3–8 menambah kunai, senjata api, lompatan ganda, ranjau, klon, tebas tangkis kunai, dan tebasan jarak jauh. Level 9 membuka Kawarimi dan gerak vertikal di rawa; level 10 memberi zirah Cakra tiga pukulan; level 11 membuka pilihan permanen satu elemen, meter Cakra dari setiap ninja yang dikalahkan, dan gerak maju. Level 12 menambah drone dan serangan elemen Shogun; level 13 memperkuat Jutsu dan menambah petir; level 14 memberi kuda dan Bijuu Ekor Sepuluh; level 15+ terus meningkatkan HP Shogun dan kekuatan Jutsu.</li>
+            <li><b>Bertahan:</b> gunakan kemampuan yang sudah terbuka untuk melawan musuh dan hindari rintangan baru. Setiap 3 musuh dalam satu rangkaian memberi bonus +50 poin; rangkaian berakhir setelah jeda.</li>
+            <li><b>Bonus:</b> gulungan biru memberi klon pelindung, kotak oranye memberi +2 kunai, peti ungu memberi +3 peluru, dan hati merah memberi +1 nyawa (maksimal 5).</li>
+            <li><b>Kontrol:</b> tombol A atau D-pad atas untuk lompat, D-pad bawah untuk merunduk, X untuk tebas/tangkis, Y untuk kunai, B untuk senjata api, L1 untuk Kawarimi, R1 untuk Jutsu elemen. START untuk jeda, SELECT untuk membuka panduan. Keyboard fisik: Spasi/W/↑ lompat, ↓/S merunduk atau bergerak vertikal, A/D bergerak setelah level 11, Z/J tebas, X/K kunai, C/L tembak, Shift Kawarimi, V Jutsu, P jeda, F fullscreen horizontal.</li>
+        </ul>
+    </details>
+
+<script>
+const canvas = document.getElementById('gameCanvas');
+const ctx = canvas.getContext('2d');
+if (window.parent !== window) {
+    window.addEventListener('pointerdown', () => {
+        window.parent.postMessage({ type: 'pixel-ninja:request-focus' }, window.location.origin);
+    });
+    window.addEventListener('message', (event) => {
+        if (event.source === window.parent && event.origin === window.location.origin &&
+            event.data?.type === 'pixel-ninja:focus') {
+            canvas.focus();
+        }
+    });
+}
+
+// ==========================================
+// 1. SYNTHESIZER SUARA RETRO 8-BIT (WEB AUDIO API)
+// ==========================================
+const sfx = {
+    ctx: null,
+    muted: false,
+
+    init() {
+        if (!this.ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (AudioCtx) this.ctx = new AudioCtx();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+            this.ctx.resume();
+        }
+    },
+
+    playTone(freqStart, freqEnd, duration, type = 'square', vol = 0.12) {
+        if (this.muted || !this.ctx) return;
+        try {
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = type;
+            const now = this.ctx.currentTime;
+            osc.frequency.setValueAtTime(freqStart, now);
+            if (freqEnd !== freqStart) {
+                osc.frequency.exponentialRampToValueAtTime(Math.max(20, freqEnd), now + duration);
+            }
+            gain.gain.setValueAtTime(vol, now);
+            gain.gain.linearRampToValueAtTime(0.001, now + duration);
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(now);
+            osc.stop(now + duration);
+        } catch (e) {}
+    },
+
+    playNoise(duration, vol = 0.18) {
+        if (this.muted || !this.ctx) return;
+        try {
+            const bufferSize = Math.floor(this.ctx.sampleRate * duration);
+            const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+            const data = buffer.getChannelData(0);
+            for (let i = 0; i < bufferSize; i++) {
+                data[i] = Math.random() * 2 - 1;
+            }
+            const noise = this.ctx.createBufferSource();
+            noise.buffer = buffer;
+
+            // Filter lowpass agar terdengar seperti ledakan 8-bit klasik
+            const filter = this.ctx.createBiquadFilter();
+            filter.type = 'lowpass';
+            filter.frequency.setValueAtTime(900, this.ctx.currentTime);
+
+            const gain = this.ctx.createGain();
+            const now = this.ctx.currentTime;
+            gain.gain.setValueAtTime(vol, now);
+            gain.gain.exponentialRampToValueAtTime(0.01, now + duration);
+
+            noise.connect(filter);
+            filter.connect(gain);
+            gain.connect(this.ctx.destination);
+            noise.start(now);
+        } catch (e) {}
+    },
+
+    jump() {
+        this.playTone(180, 520, 0.13, 'square', 0.1);
+    },
+    slash() {
+        this.playTone(480, 120, 0.08, 'sawtooth', 0.1);
+    },
+    parry() {
+        this.playTone(950, 1400, 0.09, 'square', 0.12);
+        setTimeout(() => this.playTone(1400, 1900, 0.1, 'triangle', 0.1), 50);
+    },
+    throwKunai() {
+        this.playTone(620, 220, 0.1, 'triangle', 0.12);
+    },
+    shootGun() {
+        this.playNoise(0.18, 0.25);
+        this.playTone(300, 60, 0.16, 'sawtooth', 0.16);
+    },
+    explosion() {
+        this.playNoise(0.28, 0.24);
+        this.playTone(140, 35, 0.25, 'square', 0.14);
+    },
+    powerup() {
+        const notes = [440, 554, 659, 880];
+        notes.forEach((n, idx) => {
+            setTimeout(() => this.playTone(n, n, 0.08, 'square', 0.1), idx * 55);
+        });
+    },
+    hurt() {
+        this.playTone(200, 55, 0.25, 'sawtooth', 0.18);
+        this.playNoise(0.2, 0.18);
+    },
+    bossAlert() {
+        for (let i = 0; i < 3; i++) {
+            setTimeout(() => {
+                this.playTone(320, 640, 0.22, 'sawtooth', 0.14);
+            }, i * 280);
+        }
+    },
+    bossDefeat() {
+        this.explosion();
+        const fanfare = [523, 659, 784, 1046];
+        fanfare.forEach((n, idx) => {
+            setTimeout(() => this.playTone(n, n, 0.14, 'square', 0.13), 200 + idx * 110);
+        });
+    },
+    gameOver() {
+        const sad = [392, 349, 329, 261];
+        sad.forEach((n, idx) => {
+            setTimeout(() => this.playTone(n, n * 0.92, 0.22, 'sawtooth', 0.13), idx * 210);
+        });
+    }
+};
+
+const btnMute = document.getElementById('btnMute');
+const btnPause = document.getElementById('btnPause');
+const gameButtons = {
+    slash: document.getElementById('btnSlash'),
+    kunai: document.getElementById('btnThrow'),
+    gun: document.getElementById('btnGun'),
+    kawarimi: document.getElementById('btnKawarimi'),
+    fireJutsu: document.getElementById('btnFireJutsu'),
+    moveLeft: document.getElementById('btnDpadLeft'),
+    moveRight: document.getElementById('btnDpadRight')
+};
+const launchScreen = document.getElementById('launchScreen');
+const coverButton = document.getElementById('coverButton');
+const loadingCard = document.getElementById('loadingCard');
+const characterCard = document.getElementById('characterCard');
+const characterForm = document.getElementById('characterForm');
+const characterNameInput = document.getElementById('characterName');
+const resultScreen = document.getElementById('resultScreen');
+const resultPlayer = document.getElementById('resultPlayer');
+const resultScore = document.getElementById('resultScore');
+const shareOptions = document.getElementById('shareOptions');
+const shareStatus = document.getElementById('shareStatus');
+const shareScoreButton = document.getElementById('shareScore');
+const downloadScoreCardButton = document.getElementById('downloadScoreCard');
+const btnStart = document.getElementById('btnStart');
+const btnSelect = document.getElementById('btnSelect');
+const btnFullscreen = document.getElementById('btnFullscreen');
+const fullscreenStatus = document.getElementById('fullscreenStatus');
+const levelSplash = document.getElementById('levelSplash');
+const levelSplashTitle = document.getElementById('levelSplashTitle');
+const levelSplashFeature = document.getElementById('levelSplashFeature');
+const chakraChoiceScreen = document.getElementById('chakraChoiceScreen');
+const gameShareUrl = document.querySelector('meta[property="og:url"]')?.content ||
+    new URL('./game.html', window.location.href).href;
+let finalScore = 0;
+let scoreCardBlob = null;
+let levelSplashUntil = 0;
+let pendingElementChoice = false;
+let selectedElement = '';
+btnMute.addEventListener('click', () => {
+    sfx.init();
+    sfx.muted = !sfx.muted;
+    btnMute.textContent = sfx.muted ? 'SOUND: OFF' : 'SOUND: ON';
+    btnMute.setAttribute('aria-pressed', String(sfx.muted));
+});
+
+// ==========================================
+// 2. KONSTANTA & VARIABEL UTAMA GAME
+// ==========================================
+const GROUND_Y = 246;
+const MAX_LIVES = 5;
+
+let gameSpeed = 5.8;
+let score = 0;
+let highScore = Number(localStorage.getItem('ninjaWarfareV4High')) || 0;
+let frame = 0;
+let isGameOver = false;
+let isGameStarted = false;
+let isPaused = false;
+let playerName = '';
+let comboCount = 0;
+let comboTimer = 0;
+let missionRefreshTimer = 0;
+let kawarimiCooldown = 0;
+let fireJutsuCooldown = 0;
+let droneCooldown = 0;
+let droneDisabledTimer = 0;
+let chakraCharges = 0;
+const MAX_CHAKRA = 5;
+let chakraArmor = 0;
+
+// Status Pemain
+let lives = 3;
+let explosiveKunaiCount = 0;
+let gunAmmoCount = 3;
+let hasShadowClone = false;
+let invulnerableTimer = 0;
+
+// Variabel Boss Fight (Setiap Kelipatan 1.000 Poin)
+let activeBoss = null;
+let nextBossScore = 1000;
+let levelStartScore = 0;
+let bossLevel = 1;
+let bossWarningTimer = 0;
+
+// Siklus Siang & Malam
+let isNight = false;
+let stars = [];
+for (let i = 0; i < 40; i++) {
+    stars.push({
+        x: Math.random() * canvas.width,
+        y: Math.random() * (GROUND_Y - 60),
+        size: Math.random() > 0.5 ? 2 : 3,
+        blinkOffset: Math.floor(Math.random() * 60)
+    });
+}
+
+// Input Keyboard & Layar Sentuh
+const keys = { jump: false, crouch: false, left: false, right: false, up: false, down: false };
+
+window.addEventListener('keydown', (e) => {
+    if (e.target instanceof HTMLElement && e.target.closest('input, textarea, select, [contenteditable="true"]')) return;
+    if (e.code === 'KeyF' && !e.repeat) {
+        e.preventDefault();
+        toggleFullscreen();
+        return;
+    }
+    if (e.code === 'KeyP' || e.code === 'Escape') {
+        if (isGameStarted && !isGameOver && !e.repeat) {
+            e.preventDefault();
+            togglePause();
+        }
+        if (e.code === 'Escape' && window.parent !== window) {
+            window.parent.postMessage({ type: 'pixel-ninja:exit-focus' }, window.location.origin);
+        }
+        return;
+    }
+    if (!isGameStarted || isGameOver || isPaused || isLevelSplashActive() || !chakraChoiceScreen.hidden) return;
+    sfx.init();
+    if (['Space', 'ArrowUp', 'KeyW'].includes(e.code)) {
+        e.preventDefault();
+        if (!e.repeat && (ninja.grounded || bossLevel < 10)) {
+            keys.jump = true;
+            ninja.jumpRequested = true;
+        } else if (bossLevel >= 9) {
+            keys.up = true;
+        }
+    }
+    if (['ArrowDown', 'KeyS'].includes(e.code)) {
+        e.preventDefault();
+        if (bossLevel >= 9 && !ninja.grounded) keys.down = true;
+        else keys.crouch = true;
+    }
+    if (['ArrowLeft', 'KeyA'].includes(e.code) && bossLevel >= 11) {
+        e.preventDefault();
+        keys.left = true;
+    }
+    if (['ArrowRight', 'KeyD'].includes(e.code) && bossLevel >= 11) {
+        e.preventDefault();
+        keys.right = true;
+    }
+    if (['KeyZ', 'KeyJ'].includes(e.code)) {
+        e.preventDefault();
+        if (!e.repeat && isGameStarted && !isGameOver) ninja.slash();
+    }
+    if (['KeyX', 'KeyK'].includes(e.code)) {
+        e.preventDefault();
+        if (!e.repeat && isGameStarted && !isGameOver) ninja.throwExplosiveKunai();
+    }
+    if (['KeyC', 'KeyL'].includes(e.code)) {
+        e.preventDefault();
+        if (!e.repeat && isGameStarted && !isGameOver) ninja.fireGun();
+    }
+    if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') {
+        e.preventDefault();
+        if (!e.repeat) ninja.kawarimi();
+    }
+    if (e.code === 'KeyV') {
+        e.preventDefault();
+        if (!e.repeat) ninja.fireJutsu();
+    }
+});
+
+window.addEventListener('keyup', (e) => {
+    if (['Space', 'ArrowUp', 'KeyW'].includes(e.code)) keys.jump = false;
+    if (['ArrowDown', 'KeyS'].includes(e.code)) {
+        keys.crouch = false;
+        keys.down = false;
+    }
+    if (['ArrowLeft', 'KeyA'].includes(e.code)) keys.left = false;
+    if (['ArrowRight', 'KeyD'].includes(e.code)) keys.right = false;
+    if (['ArrowUp', 'KeyW'].includes(e.code)) keys.up = false;
+});
+
+function bindTouchButton(btnElement, onPress, onRelease) {
+    const startHandler = (e) => {
+        e.preventDefault();
+        if (e.button !== undefined && e.button !== 0) return;
+        if (isLevelSplashActive() || !chakraChoiceScreen.hidden) return;
+        sfx.init();
+        btnElement.classList.add('active-touch');
+        onPress();
+        if (btnElement.setPointerCapture) btnElement.setPointerCapture(e.pointerId);
+    };
+    const endHandler = (e) => {
+        e.preventDefault();
+        btnElement.classList.remove('active-touch');
+        if (onRelease) onRelease();
+    };
+    btnElement.addEventListener('pointerdown', startHandler);
+    btnElement.addEventListener('pointerup', endHandler);
+    btnElement.addEventListener('pointercancel', endHandler);
+    btnElement.addEventListener('lostpointercapture', endHandler);
+}
+
+bindTouchButton(
+    document.getElementById('btnJump'),
+    () => { keys.jump = true; ninja.jumpRequested = true; handleStartOrRestart(); },
+    () => { keys.jump = false; }
+);
+bindTouchButton(
+    document.getElementById('btnJumpAction'),
+    () => { keys.jump = true; ninja.jumpRequested = true; handleStartOrRestart(); },
+    () => { keys.jump = false; }
+);
+bindTouchButton(
+    document.getElementById('btnCrouch'),
+    () => { keys.crouch = true; },
+    () => { keys.crouch = false; }
+);
+bindTouchButton(gameButtons.moveLeft, () => { keys.left = true; }, () => { keys.left = false; });
+bindTouchButton(gameButtons.moveRight, () => { keys.right = true; }, () => { keys.right = false; });
+bindTouchButton(
+    document.getElementById('btnSlash'),
+    () => { if (isGameStarted && !isGameOver && !isPaused) ninja.slash(); else if (!isPaused) handleStartOrRestart(); }
+);
+bindTouchButton(
+    document.getElementById('btnThrow'),
+    () => { if (isGameStarted && !isGameOver && !isPaused) ninja.throwExplosiveKunai(); else if (!isPaused) handleStartOrRestart(); }
+);
+bindTouchButton(
+    document.getElementById('btnGun'),
+    () => { if (isGameStarted && !isGameOver && !isPaused) ninja.fireGun(); else if (!isPaused) handleStartOrRestart(); }
+);
+bindTouchButton(gameButtons.kawarimi, () => ninja.kawarimi());
+bindTouchButton(gameButtons.fireJutsu, () => ninja.fireJutsu());
+
+canvas.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    canvas.focus();
+    sfx.init();
+    if (isGameStarted && !isGameOver && !isPaused) {
+        keys.jump = true;
+        ninja.jumpRequested = true;
+    }
+});
+canvas.addEventListener('pointerup', () => { keys.jump = false; });
+canvas.addEventListener('pointercancel', () => { keys.jump = false; });
+
+btnPause.addEventListener('click', togglePause);
+btnStart.addEventListener('click', togglePause);
+btnFullscreen.addEventListener('click', toggleFullscreen);
+document.addEventListener('fullscreenchange', () => {
+    const fullscreen = document.fullscreenElement === document.body;
+    btnFullscreen.textContent = fullscreen ? 'EXIT FULLSCREEN [F]' : 'FULLSCREEN [F]';
+    btnFullscreen.setAttribute('aria-label', fullscreen ? 'Exit fullscreen mode' : 'Enter fullscreen landscape mode');
+    if (!fullscreen && screen.orientation?.unlock) screen.orientation.unlock();
+});
+document.querySelectorAll('#elementOptions button').forEach((button) => {
+    button.addEventListener('click', () => {
+        if (selectedElement) return;
+        selectedElement = button.dataset.element || '';
+        chakraChoiceScreen.hidden = true;
+        isPaused = false;
+        updateControlsState();
+        addFloatingText(`${selectedElement} JUTSU SELECTED`, canvas.width / 2, 95, '#66e4e6');
+        canvas.focus();
+    });
+});
+btnSelect.addEventListener('click', () => {
+    const instructions = document.getElementById('instructions');
+    instructions.open = !instructions.open;
+    if (instructions.open) instructions.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+});
+
+coverButton.addEventListener('click', () => {
+    coverButton.hidden = true;
+    loadingCard.hidden = false;
+    window.setTimeout(() => {
+        loadingCard.hidden = true;
+        characterCard.hidden = false;
+        characterNameInput.focus();
+    }, 850);
+});
+
+characterForm.addEventListener('submit', (event) => {
+    event.preventDefault();
+    playerName = characterNameInput.value.trim().slice(0, 18);
+    if (!playerName) {
+        characterNameInput.setCustomValidity('Enter a ninja name.');
+        characterNameInput.reportValidity();
+        return;
+    }
+    characterNameInput.setCustomValidity('');
+    launchScreen.hidden = true;
+    startGame();
+});
+
+document.getElementById('playAgain').addEventListener('click', () => {
+    resultScreen.hidden = true;
+    shareOptions.hidden = true;
+    shareStatus.textContent = '';
+    scoreCardBlob = null;
+    characterNameInput.value = playerName;
+    characterCard.hidden = false;
+    coverButton.hidden = true;
+    loadingCard.hidden = true;
+    launchScreen.hidden = false;
+    characterNameInput.focus();
+});
+
+function getScoreCardBlob() {
+    if (scoreCardBlob) return Promise.resolve(scoreCardBlob);
+
+    return new Promise((resolve, reject) => {
+        const cover = new Image();
+        cover.onload = () => {
+            const card = document.createElement('canvas');
+            card.width = 1200;
+            card.height = 675;
+            const cardContext = card.getContext('2d');
+            if (!cardContext) {
+                reject(new Error('Could not create the score card canvas.'));
+                return;
+            }
+
+            cardContext.drawImage(cover, 0, 0, card.width, card.height);
+            cardContext.fillStyle = 'rgba(7, 11, 19, 0.3)';
+            cardContext.fillRect(0, 0, card.width, card.height);
+            const shade = cardContext.createLinearGradient(0, 330, 0, card.height);
+            shade.addColorStop(0, 'rgba(7, 11, 19, 0.12)');
+            shade.addColorStop(1, 'rgba(7, 11, 19, 0.94)');
+            cardContext.fillStyle = shade;
+            cardContext.fillRect(0, 280, card.width, 395);
+
+            cardContext.textAlign = 'center';
+            cardContext.fillStyle = '#66e4e6';
+            cardContext.font = '800 28px "Trebuchet MS", sans-serif';
+            cardContext.fillText('PIXEL NINJA · THE LAST SEAL', 600, 440);
+            cardContext.fillStyle = '#ffffff';
+            cardContext.font = '800 34px "Trebuchet MS", sans-serif';
+            cardContext.fillText(`${playerName} reached`, 600, 493);
+            cardContext.fillStyle = '#ffc857';
+            cardContext.font = '900 88px "Trebuchet MS", sans-serif';
+            cardContext.fillText(finalScore.toLocaleString('en-US'), 600, 584);
+            cardContext.fillStyle = '#ffffff';
+            cardContext.font = '800 23px "Trebuchet MS", sans-serif';
+            cardContext.fillText('TOTAL SCORE', 600, 626);
+
+            card.toBlob((blob) => {
+                if (!blob) {
+                    reject(new Error('Could not export the score card image.'));
+                    return;
+                }
+                scoreCardBlob = blob;
+                resolve(blob);
+            }, 'image/png');
+        };
+        cover.onerror = () => reject(new Error('Could not load the game cover for the score card.'));
+        cover.src = new URL('./Asset/img/projects/pixel-ninja-cover.svg', document.baseURI).href;
+    });
+}
+
+function prepareSocialLinks() {
+    const shareText = `${playerName} scored ${finalScore.toLocaleString('en-US')} in Pixel Ninja: The Last Seal!`;
+    const encodedText = encodeURIComponent(`${shareText} ${gameShareUrl}`);
+    document.getElementById('shareWhatsApp').href = `https://wa.me/?text=${encodedText}`;
+    document.getElementById('shareX').href =
+        `https://twitter.com/intent/tweet?text=${encodeURIComponent(shareText)}&url=${encodeURIComponent(gameShareUrl)}`;
+    document.getElementById('shareFacebook').href =
+        `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(gameShareUrl)}&quote=${encodeURIComponent(shareText)}`;
+}
+
+shareScoreButton.addEventListener('click', async () => {
+    shareScoreButton.disabled = true;
+    shareStatus.textContent = 'Preparing your score card...';
+    shareOptions.hidden = false;
+    prepareSocialLinks();
+    try {
+        const blob = await getScoreCardBlob();
+        if (typeof File !== 'undefined' && navigator.share && navigator.canShare) {
+            const file = new File([blob], 'pixel-ninja-score.png', { type: 'image/png' });
+            if (navigator.canShare({ files: [file] })) {
+                await navigator.share({
+                    title: 'Pixel Ninja: The Last Seal',
+                    text: `${playerName} scored ${finalScore.toLocaleString('en-US')}!`,
+                    files: [file],
+                    url: gameShareUrl
+                });
+                shareStatus.textContent = 'Score card shared.';
+                return;
+            }
+        }
+        shareStatus.textContent = 'Choose a social app or download your score card.';
+    } catch (error) {
+        shareStatus.textContent = error.name === 'AbortError'
+            ? 'Sharing canceled. You can still use the options below.'
+            : 'Could not prepare the score card. You can still share your score link.';
+        if (error.name !== 'AbortError') console.error('Score sharing failed:', error);
+    } finally {
+        shareScoreButton.disabled = false;
+    }
+});
+
+downloadScoreCardButton.addEventListener('click', async () => {
+    downloadScoreCardButton.disabled = true;
+    shareStatus.textContent = 'Preparing your score card...';
+    try {
+        const blob = await getScoreCardBlob();
+        const downloadUrl = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        const safeName = playerName.replace(/[^a-z0-9_-]+/gi, '-').replace(/^-|-$/g, '') || 'ninja';
+        link.href = downloadUrl;
+        link.download = `pixel-ninja-${safeName}-score.png`;
+        link.click();
+        window.setTimeout(() => URL.revokeObjectURL(downloadUrl), 1000);
+        shareStatus.textContent = 'Score card downloaded.';
+    } catch (error) {
+        shareStatus.textContent = 'Could not create the score card. Please try again.';
+        console.error('Score card download failed:', error);
+    } finally {
+        downloadScoreCardButton.disabled = false;
+    }
+});
+
+window.addEventListener('blur', () => {
+    keys.jump = false;
+    keys.crouch = false;
+    keys.left = false;
+    keys.right = false;
+    keys.up = false;
+    keys.down = false;
+    ninja.jumpRequested = false;
+});
+
+document.addEventListener('visibilitychange', () => {
+    if (document.hidden && isGameStarted && !isGameOver && !isPaused) togglePause();
+});
+
+function togglePause() {
+    if (!isGameStarted || isGameOver || !chakraChoiceScreen.hidden) return;
+    isPaused = !isPaused;
+    keys.jump = false;
+    keys.crouch = false;
+    btnPause.textContent = isPaused ? 'START [P]' : 'START [P]';
+    btnPause.setAttribute('aria-label', isPaused ? 'Resume game' : 'Pause game');
+    btnStart.setAttribute('aria-label', isPaused ? 'Resume game' : 'Pause game');
+}
+
+async function toggleFullscreen() {
+    if (document.fullscreenElement === document.body) {
+        try {
+            await document.exitFullscreen();
+            fullscreenStatus.textContent = '';
+        } catch (error) {
+            fullscreenStatus.textContent = 'Could not exit fullscreen mode.';
+            console.error('Fullscreen exit failed:', error);
+        }
+        return;
+    }
+    if (!document.fullscreenEnabled || !document.body.requestFullscreen) {
+        fullscreenStatus.textContent = 'Fullscreen is not supported by this browser.';
+        return;
+    }
+
+    try {
+        await document.body.requestFullscreen({ navigationUI: 'hide' });
+        fullscreenStatus.textContent = '';
+        if (screen.orientation?.lock) {
+            try {
+                await screen.orientation.lock('landscape');
+            } catch {
+                fullscreenStatus.textContent = 'Rotate your device to landscape for the best view.';
+            }
+        }
+    } catch (error) {
+        fullscreenStatus.textContent = 'Could not enter fullscreen mode.';
+        console.error('Fullscreen request failed:', error);
+    }
+}
+
+function isLevelSplashActive() {
+    return levelSplashUntil > performance.now();
+}
+
+function showLevelSplash() {
+    const levelRule = getLevelRule(bossLevel);
+    levelSplashTitle.textContent = `LEVEL ${String(bossLevel).padStart(2, '0')}`;
+    levelSplashFeature.textContent = levelRule.feature;
+    levelSplash.hidden = false;
+    levelSplashUntil = performance.now() + 2000;
+}
+
+function showElementChoice() {
+    if (selectedElement || bossLevel < 11) return;
+    pendingElementChoice = false;
+    isPaused = true;
+    chakraChoiceScreen.hidden = false;
+    document.querySelector('#elementOptions button')?.focus();
+}
+
+function handleStartOrRestart() {
+    if (!isGameStarted || isGameOver || isPaused) return;
+}
+
+function startGame() {
+    resetGame();
+    isGameStarted = true;
+    isPaused = false;
+    resultScreen.hidden = true;
+    btnPause.disabled = false;
+    canvas.focus();
+    updateMissionDisplay();
+}
+
+// Daftar Entitas
+let particles = [];
+let floatingTexts = [];
+let playerProjectiles = [];
+let obstacles = [];
+let enemies = [];
+let items = [];
+
+function createExplosion(x, y, color = '#ff5722', count = 18) {
+    for (let i = 0; i < count; i++) {
+        particles.push({
+            x: x,
+            y: y,
+            vx: (Math.random() - 0.5) * 10,
+            vy: (Math.random() - 0.5) * 10,
+            size: Math.floor(Math.random() * 5) + 3,
+            color: i % 2 === 0 ? color : '#ffeb3b',
+            life: 22 + Math.random() * 14
+        });
+    }
+}
+
+function addFloatingText(text, x, y, color = '#2e7d32') {
+    floatingTexts.push({ text, x: Math.min(canvas.width - 90, Math.max(80, x)), y: Math.max(45, y), color, life: 45 });
+}
+
+// ==========================================
+// 3. KARAKTER UTAMA NINJA
+// ==========================================
+const ninja = {
+    x: 65,
+    y: GROUND_Y - 44,
+    width: 34,
+    height: 44,
+    normalHeight: 44,
+    crouchHeight: 26,
+    dy: 0,
+    jumpForce: 13.2,
+    gravity: 0.65,
+    grounded: true,
+    crouching: false,
+    jumpCount: 0,
+    jumpRequested: false,
+    slashTimer: 0,
+    slashCooldown: 0,
+    gunTimer: 0,
+    moveY: 0,
+
+    slash() {
+        if (bossLevel < 2) return;
+        if (this.slashCooldown <= 0) {
+            this.slashTimer = 13;
+            this.slashCooldown = 28;
+            sfx.slash();
+            if (activeBoss || bossLevel >= 8) {
+                playerProjectiles.push({
+                    type: 'SLASH_WAVE',
+                    x: this.x + this.width + (hasShadowClone ? 42 : 0),
+                    y: this.y + Math.floor(this.height / 2) - 10,
+                    width: 28,
+                    height: 20,
+                    speed: 14,
+                    life: 75
+                });
+            }
+        }
+    },
+
+    throwExplosiveKunai() {
+        if (bossLevel < 3) return;
+        if (explosiveKunaiCount > 0) {
+            explosiveKunaiCount--;
+            sfx.throwKunai();
+            playerProjectiles.push({
+                type: 'KUNAI_BOMB',
+                x: this.x + this.width + (hasShadowClone ? 38 : 6),
+                y: this.y + Math.floor(this.height / 2) - 4,
+                width: 24,
+                height: 8,
+                speed: 13
+            });
+        } else {
+            addFloatingText('OUT OF KUNAI!', this.x + 10, this.y - 10, '#ff5252');
+        }
+    },
+
+    fireGun() {
+        if (bossLevel < 4) return;
+        if (gunAmmoCount > 0) {
+            gunAmmoCount--;
+            this.gunTimer = 12;
+            sfx.shootGun();
+            const muzzleX = this.x + this.width + (hasShadowClone ? 42 : 12);
+            const muzzleY = this.y + Math.floor(this.height / 2) - 4;
+
+            createExplosion(muzzleX, muzzleY, '#ffeb3b', 10);
+
+            playerProjectiles.push({
+                type: 'BULLET',
+                x: muzzleX,
+                y: muzzleY - 4,
+                width: 30,
+                height: 14,
+                speed: 20
+            });
+        } else {
+            addFloatingText('OUT OF AMMO!', this.x + 10, this.y - 10, '#ce93d8');
+        }
+    },
+
+    kawarimi() {
+        if (bossLevel < 9 || kawarimiCooldown > 0 || !isGameStarted || isPaused) return;
+        this.x = Math.min(canvas.width - 130, this.x + 82);
+        kawarimiCooldown = 210;
+        invulnerableTimer = Math.max(invulnerableTimer, 42);
+        createExplosion(this.x - 60, this.y + 22, '#66e4e6', 18);
+        addFloatingText('KAWARIMI!', this.x, this.y - 12, '#66e4e6');
+    },
+
+    fireJutsu() {
+        if (bossLevel < 11 || !selectedElement || chakraCharges < 3 ||
+            fireJutsuCooldown > 0 || !isGameStarted || isPaused) return;
+        const rank = bossLevel <= 12 ? 1 : bossLevel - 11;
+        chakraCharges -= 3;
+        fireJutsuCooldown = Math.max(38, 100 - rank * 10);
+        sfx.throwKunai();
+        playerProjectiles.push({
+            type: 'PLAYER_JUTSU',
+            element: selectedElement,
+            x: this.x + this.width,
+            y: this.y + Math.floor(this.height / 2) - 12,
+            width: 34 + rank * 3,
+            height: 24 + rank * 2,
+            speed: 11 + Math.min(rank, 8),
+            damage: rank
+        });
+        const elementColors = { FIRE: '#ff7043', WIND: '#a8fff0', WATER: '#35b6ff', EARTH: '#c69a62', LIGHTNING: '#f4e35d' };
+        createExplosion(this.x + this.width + 6, this.y + this.height / 2, elementColors[selectedElement], 10 + rank);
+        updateControlsState();
+    },
+
+    update() {
+        if (this.slashTimer > 0) this.slashTimer--;
+        if (this.slashCooldown > 0) this.slashCooldown--;
+        if (this.gunTimer > 0) this.gunTimer--;
+        if (kawarimiCooldown > 0) kawarimiCooldown--;
+        if (fireJutsuCooldown > 0) fireJutsuCooldown--;
+        if (droneDisabledTimer > 0) droneDisabledTimer--;
+        if (droneCooldown > 0) droneCooldown--;
+        if (chakraCharges > 0 && bossLevel >= 11) {
+            this.chakraPulse = (this.chakraPulse || 0) + 1;
+        }
+
+        if (keys.crouch && this.grounded) {
+            this.crouching = true;
+            this.height = this.crouchHeight;
+            this.y = GROUND_Y - this.crouchHeight;
+        } else {
+            this.crouching = false;
+            this.height = this.normalHeight;
+            if (this.grounded) {
+                this.y = GROUND_Y - this.normalHeight;
+            }
+        }
+
+        if (this.jumpRequested && !this.crouching &&
+            (this.grounded || (bossLevel >= 5 && this.jumpCount < 2))) {
+            this.dy = -(this.jumpForce + Math.max(0, bossLevel - 8) * 0.45);
+            this.grounded = false;
+            this.jumpCount++;
+            this.jumpRequested = false;
+            sfx.jump();
+        }
+
+        if (keys.crouch && !this.grounded) {
+            this.dy += this.gravity * 2.6;
+        } else {
+            this.dy += this.gravity;
+        }
+
+        this.y += this.dy;
+        if (bossLevel >= 9 && !this.grounded) {
+            if (keys.up) this.y -= 2.4;
+            if (keys.down) this.y += 2.4;
+        }
+        if (bossLevel >= 11) {
+            if (keys.left) this.x -= 2.5;
+            if (keys.right) this.x += 2.5;
+            this.x = Math.max(25, Math.min(canvas.width - 120, this.x));
+        }
+        this.y = Math.max(54, this.y);
+
+        if (this.y + this.height >= GROUND_Y) {
+            this.y = GROUND_Y - this.height;
+            this.dy = 0;
+            this.grounded = true;
+            this.jumpCount = 0;
+        }
+    },
+
+    drawCharacter(px, py, isClone = false) {
+        ctx.save();
+        if (isClone) {
+            ctx.globalAlpha = 0.55;
+        } else if (invulnerableTimer > 0 && Math.floor(frame / 3) % 2 === 0) {
+            ctx.globalAlpha = 0.35;
+        }
+
+        const bodyColor = isClone ? '#0288d1' : (isNight ? '#37474f' : '#262626');
+        const bandColor = isClone ? '#00e5ff' : '#e53935';
+        const wave = Math.floor(frame / 5) % 2 === 0 ? 0 : 3;
+
+        if (this.crouching) {
+            ctx.fillStyle = bandColor;
+            ctx.fillRect(px - 12, py + 4 + wave, 14, 4);
+            ctx.fillRect(px - 18, py + 6 - wave, 8, 4);
+
+            ctx.fillStyle = bodyColor;
+            ctx.fillRect(px, py + 4, 32, 16);
+            ctx.fillRect(px + 16, py, 16, 14);
+
+            ctx.fillStyle = bandColor;
+            ctx.fillRect(px + 16, py + 2, 16, 4);
+
+            ctx.fillStyle = '#ffecb3';
+            ctx.fillRect(px + 24, py + 6, 8, 4);
+            ctx.fillStyle = '#000';
+            ctx.fillRect(px + 28, py + 7, 2, 2);
+
+            ctx.fillStyle = bodyColor;
+            if (Math.floor(frame / 5) % 2 === 0) {
+                ctx.fillRect(px + 4, py + 20, 8, 6);
+                ctx.fillRect(px + 20, py + 18, 8, 4);
+            } else {
+                ctx.fillRect(px + 6, py + 18, 8, 4);
+                ctx.fillRect(px + 18, py + 20, 8, 6);
+            }
+        } else {
+            if (this.slashTimer <= 0) {
+                ctx.fillStyle = '#9e9e9e';
+                ctx.fillRect(px - 4, py + 5, 6, 4);
+            }
+            ctx.fillStyle = '#424242';
+            ctx.fillRect(px + 2, py + 9, 4, 16);
+
+            ctx.fillStyle = bandColor;
+            ctx.fillRect(px - 10, py + 4 + wave, 12, 4);
+            ctx.fillRect(px - 16, py + 2 - wave, 8, 4);
+
+            ctx.fillStyle = bodyColor;
+            ctx.fillRect(px + 6, py, 22, 16);
+
+            ctx.fillStyle = bandColor;
+            ctx.fillRect(px + 6, py + 3, 22, 4);
+
+            ctx.fillStyle = '#ffecb3';
+            ctx.fillRect(px + 16, py + 7, 12, 5);
+            ctx.fillStyle = '#000';
+            ctx.fillRect(px + 22, py + 8, 3, 3);
+
+            ctx.fillStyle = bodyColor;
+            ctx.fillRect(px + 6, py + 16, 20, 18);
+            ctx.fillStyle = bandColor;
+            ctx.fillRect(px + 6, py + 28, 20, 3);
+
+            ctx.fillStyle = bodyColor;
+            if (!this.grounded) {
+                ctx.fillRect(px + 6, py + 34, 7, 8);
+                ctx.fillRect(px + 19, py + 31, 7, 8);
+            } else if (Math.floor(frame / 6) % 2 === 0) {
+                ctx.fillRect(px + 7, py + 34, 7, 10);
+                ctx.fillRect(px + 18, py + 34, 7, 5);
+            } else {
+                ctx.fillRect(px + 7, py + 34, 7, 5);
+                ctx.fillRect(px + 18, py + 34, 7, 10);
+            }
+        }
+
+        if (!isClone && this.gunTimer > 0) {
+            const gx = px + 24;
+            const gy = py + (this.crouching ? 8 : 16);
+            ctx.fillStyle = '#8d6e63';
+            ctx.fillRect(gx, gy + 4, 8, 6);
+            ctx.fillStyle = '#cfd8dc';
+            ctx.fillRect(gx + 6, gy, 16, 6);
+            ctx.fillStyle = '#ffb300';
+            ctx.fillRect(gx + 20, gy - 1, 4, 8);
+        }
+
+        if (!isClone && this.slashTimer > 0) {
+            const sx = px + 26;
+            const sy = py - 6;
+            ctx.fillStyle = '#00e5ff';
+            ctx.fillRect(sx + 8, sy, 8, 46);
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(sx + 12, sy + 4, 5, 38);
+            ctx.fillRect(sx + 2, sy + 6, 6, 8);
+            ctx.fillRect(sx + 2, sy + 32, 6, 8);
+        }
+
+        ctx.restore();
+    },
+
+    draw() {
+        const px = Math.floor(this.x);
+        const py = Math.floor(this.y);
+        if (bossLevel >= 14) this.drawHorse(px, py);
+        if (bossLevel >= 12 && droneDisabledTimer <= 0) {
+            ctx.fillStyle = '#263d54';
+            ctx.fillRect(px - 22, py - 22, 26, 12);
+            ctx.fillRect(px - 15, py - 27, 12, 5);
+            ctx.fillStyle = '#66e4e6';
+            ctx.fillRect(px - 18, py - 19, 7, 4);
+            ctx.fillRect(px - 27, py - 15, 6, 3);
+        }
+
+        if (hasShadowClone) {
+            this.drawCharacter(px + 42, py, true);
+            ctx.strokeStyle = '#00e5ff';
+            ctx.lineWidth = 2;
+            ctx.strokeRect(px + 40, py - 2, this.width + 4, this.height + 4);
+        }
+
+        this.drawCharacter(px, py, false);
+    },
+
+    drawHorse(px, py) {
+        const stride = Math.floor(frame / 5) % 2;
+        ctx.fillStyle = '#56372d';
+        ctx.fillRect(px - 18, py + 19, 48, 23);
+        ctx.fillRect(px + 16, py + 7, 19, 19);
+        ctx.fillRect(px + 26, py + 4, 17, 7);
+        ctx.fillStyle = '#2c2023';
+        ctx.fillRect(px - 15, py + 40, 8, 18 - stride * 5);
+        ctx.fillRect(px + 18, py + 40, 8, 18 - (1 - stride) * 5);
+        ctx.fillRect(px + 34, py + 10, 4, 4);
+        ctx.fillStyle = '#bc3038';
+        ctx.fillRect(px - 7, py + 18, 30, 5);
+    },
+
+    getSlashHitbox() {
+        return {
+            x: this.x + 18,
+            y: this.y - 10,
+            width: hasShadowClone ? 68 : 42,
+            height: this.height + 20
+        };
+    },
+
+    getCloneHitbox() {
+        return {
+            x: this.x + 42,
+            y: this.y,
+            width: this.width,
+            height: this.height
+        };
+    }
+};
+
+// ==========================================
+// 4. BOSS SHOGUN (SETIAP KELIPATAN 1.000 POIN)
+// ==========================================
+class ShogunBoss {
+    constructor(level) {
+        this.level = level;
+        this.width = 64;
+        this.height = 76;
+        this.x = canvas.width + 60;
+        this.targetX = canvas.width - 135;
+        this.baseY = GROUND_Y - this.height - 15;
+        this.y = this.baseY;
+        this.maxHp = 12 + (level - 1) * 6 + Math.max(0, level - 14) * 8;
+        this.hp = this.maxHp;
+        this.entering = true;
+        this.attackTimer = 70;
+        this.hurtTimer = 0;
+        this.floatAngle = 0;
+        this.escapeScore = score + getBossSurvivalPoints(level);
+    }
+
+    update() {
+        if (this.hurtTimer > 0) this.hurtTimer--;
+
+        // Masuk ke arena dari kanan
+        if (this.entering) {
+            this.x -= 4;
+            if (this.x <= this.targetX) {
+                this.x = this.targetX;
+                this.entering = false;
+            }
+            return;
+        }
+
+        // Gerakan melayang vertikal agar dinamis
+        this.floatAngle += 0.045;
+        this.y = this.baseY + Math.sin(this.floatAngle) * 32;
+        if (this.level >= 13 && frame % 3 === 0) {
+            this.x = Math.max(this.targetX - 100, this.x - 0.45);
+        }
+
+        // Serangan Boss
+        this.attackTimer--;
+        if (this.attackTimer <= 0) {
+            this.performAttack();
+            const minCooldown = Math.max(38, 85 - this.level * 8);
+            this.attackTimer = Math.floor(minCooldown + Math.random() * 35);
+        }
+    }
+
+    performAttack() {
+        const launchX = this.x - 16;
+        const launchY = this.y + 28;
+        if (this.level <= 2) {
+            obstacles.push(new Obstacle('SMALL_SHURIKEN', launchX, launchY));
+            sfx.throwKunai();
+            return;
+        }
+
+        const firstProjectileIndex = obstacles.length;
+        const rand = Math.random();
+        let attackType;
+        if (this.level >= 14 && rand < 0.24) {
+            obstacles.push(new Obstacle('BIJUU', launchX, GROUND_Y - 62));
+            attackType = 'BIJUU';
+        } else if (this.level >= 13 && rand < 0.42) {
+            obstacles.push(new Obstacle('LIGHTNING', launchX, GROUND_Y - 66));
+            attackType = 'LIGHTNING';
+        } else if (this.level >= 12 && rand < 0.68) {
+            attackType = ['WIND_JUTSU', 'WATER_JUTSU', 'EARTH_SPIKE'][Math.floor(Math.random() * 3)];
+            obstacles.push(new Obstacle(attackType, launchX, launchY));
+        } else if (this.level >= 8 && rand < Math.min(0.72, 0.38 + this.level * 0.025)) {
+            const rank = Math.max(1, this.level - 7);
+            obstacles.push(new Obstacle('FIRE_JUTSU', launchX, launchY + (Math.random() * 18 - 9)));
+            if (rank >= 3) obstacles.push(new Obstacle('FIRE_JUTSU', launchX - 32, launchY + 28));
+            attackType = 'FIRE_JUTSU';
+        } else if (rand < 0.38) {
+            obstacles.push(new Obstacle('SMALL_SHURIKEN', launchX, launchY));
+            sfx.throwKunai();
+            attackType = 'SMALL_SHURIKEN';
+        } else if (rand < 0.7 && this.level >= 3) {
+            obstacles.push(new Obstacle('KUNAI', launchX, Math.min(GROUND_Y - 28, launchY + 10)));
+            obstacles.push(new Obstacle('KUNAI', launchX + 35, Math.max(GROUND_Y - 90, launchY - 22)));
+            sfx.throwKunai();
+            attackType = 'KUNAI';
+        } else if (rand < 0.87 && this.level >= 4) {
+            const bigY = Math.random() < 0.5 ? (GROUND_Y - 46) : (GROUND_Y - 76);
+            obstacles.push(new Obstacle('BIG_SHURIKEN', launchX, bigY));
+            sfx.slash();
+            attackType = 'BIG_SHURIKEN';
+        } else if (this.level >= 5) {
+            obstacles.push(new Obstacle('MINE', launchX, GROUND_Y - 14));
+            attackType = 'MINE';
+        } else {
+            obstacles.push(new Obstacle('SMALL_SHURIKEN', launchX, launchY));
+            sfx.throwKunai();
+            attackType = 'SMALL_SHURIKEN';
+        }
+        if (this.level >= 10 && attackType === 'BIG_SHURIKEN') {
+            obstacles.push(new Obstacle('BIG_SHURIKEN', launchX - 38, GROUND_Y - 76));
+        }
+        if (this.level >= 11) {
+            const extraCount = Math.min(8, this.level - 10);
+            for (let i = 0; i < extraCount; i++) {
+                const extra = new Obstacle(
+                    attackType === 'FIRE_JUTSU' || attackType === 'WIND_JUTSU' ||
+                    attackType === 'WATER_JUTSU' || attackType === 'EARTH_SPIKE' ||
+                    attackType === 'LIGHTNING' || attackType === 'BIJUU'
+                        ? attackType : 'SMALL_SHURIKEN',
+                    launchX - 24 * (i + 1),
+                    launchY + (i % 2 ? 24 : -20)
+                );
+                obstacles.push(extra);
+            }
+        }
+        for (let i = firstProjectileIndex; i < obstacles.length; i++) {
+            obstacles[i].speedMult *= 1 + Math.max(0, this.level - 14) * 0.03;
+        }
+    }
+
+    takeDamage(amount, label = 'HIT BOSS!') {
+        this.hp -= amount;
+        this.hurtTimer = 10;
+        createExplosion(this.x + 20, this.y + 35, '#ff1744', 18);
+        sfx.explosion();
+        addFloatingText(`${label} -${amount} HP`, this.x, this.y - 10, '#ffeb3b');
+
+        if (this.hp <= 0) {
+            // Boss Kalah!
+            createExplosion(this.x + 32, this.y + 38, '#ffeb3b', 45);
+            createExplosion(this.x + 20, this.y + 20, '#ff1744', 35);
+            sfx.bossDefeat();
+            score += 500;
+            if (lives < MAX_LIVES) lives++;
+            if (bossLevel >= 3) explosiveKunaiCount += 2;
+            if (bossLevel >= 4) gunAmmoCount += 2;
+            addFloatingText('SHOGUN DEFEATED! +500 SCORE & BONUS!', canvas.width / 2, 95, '#00e676');
+            completeBoss(true);
+        }
+        updateMissionDisplay();
+    }
+
+    draw() {
+        const px = Math.floor(this.x);
+        const py = Math.floor(this.y);
+
+        ctx.save();
+        if (this.hurtTimer > 0 && Math.floor(frame / 2) % 2 === 0) {
+            ctx.filter = 'brightness(2.5)';
+        }
+
+        // Aura Gelap Shogun
+        ctx.fillStyle = 'rgba(183, 28, 28, 0.25)';
+        ctx.fillRect(px - 6, py - 6, this.width + 12, this.height + 12);
+
+        // Tanduk Emas Kabuto (Helm Samurai)
+        ctx.fillStyle = '#ffb300';
+        ctx.fillRect(px + 6, py - 10, 8, 14);
+        ctx.fillRect(px + 50, py - 10, 8, 14);
+        ctx.fillRect(px + 14, py - 4, 36, 6);
+
+        // Helm & Kepala
+        ctx.fillStyle = '#212121';
+        ctx.fillRect(px + 10, py + 2, 44, 22);
+
+        // Mata Menyala Merah
+        ctx.fillStyle = '#ff1744';
+        ctx.fillRect(px + 16, py + 10, 8, 5);
+        ctx.fillRect(px + 32, py + 10, 8, 5);
+
+        // Jubah & Zirah Samurai Merah Tua
+        ctx.fillStyle = '#880e4f';
+        ctx.fillRect(px + 4, py + 24, 56, 36);
+        ctx.fillStyle = '#b71c1c';
+        ctx.fillRect(px + 12, py + 28, 40, 28);
+
+        // Sabuk Emas
+        ctx.fillStyle = '#ffb300';
+        ctx.fillRect(px + 8, py + 46, 48, 5);
+
+        // Bahu Pelindung
+        ctx.fillStyle = '#37474f';
+        ctx.fillRect(px - 4, py + 24, 12, 18);
+        ctx.fillRect(px + 56, py + 24, 12, 18);
+
+        // Kaki & Pelindung Lutut
+        ctx.fillStyle = '#212121';
+        ctx.fillRect(px + 14, py + 60, 12, 16);
+        ctx.fillRect(px + 38, py + 60, 12, 16);
+
+        ctx.restore();
+
+        // Gambar HP Bar Boss di Atas Layar
+        const barWidth = 260;
+        const barHeight = 12;
+        const barX = (canvas.width - barWidth) / 2;
+        const barY = 48;
+
+        ctx.fillStyle = '#212121';
+        ctx.fillRect(barX - 2, barY - 2, barWidth + 4, barHeight + 4);
+        ctx.fillStyle = '#b71c1c';
+        const hpRatio = Math.max(0, this.hp / this.maxHp);
+        ctx.fillRect(barX, barY, Math.floor(barWidth * hpRatio), barHeight);
+
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 11px "Courier New", monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText(`SHOGUN LV.${this.level} (${this.hp}/${this.maxHp})`, canvas.width / 2, barY - 5);
+        if (this.level >= 14) {
+            ctx.fillStyle = '#a83142';
+            for (let tail = 0; tail < 5; tail++) {
+                ctx.fillRect(px - 15 - tail * 7, py + 30 + tail * 4, 22, 6);
+            }
+        }
+    }
+}
+
+// ==========================================
+// 5. MUSUH BIASA, RINTANGAN & ITEM BONUS
+// ==========================================
+class EnemyNinja {
+    constructor() {
+        this.width = 34;
+        this.height = 44;
+        this.x = canvas.width + 40;
+        this.isHighPlatform = Math.random() < 0.35;
+        this.y = this.isHighPlatform ? (GROUND_Y - 95) : (GROUND_Y - this.height);
+
+        this.canThrow = bossLevel >= 2;
+        const rand = Math.random();
+        if (bossLevel === 7) {
+            this.weaponToThrow = 'KUNAI';
+        } else if (bossLevel <= 2 || bossLevel === 6 || rand < 0.55) {
+            this.weaponToThrow = 'SMALL_SHURIKEN';
+        } else if (bossLevel < 4 || rand < 0.78) {
+            this.weaponToThrow = 'KUNAI';
+        } else {
+            this.weaponToThrow = 'BIG_SHURIKEN';
+        }
+
+        this.hasThrown = false;
+        this.throwAnimTimer = 0;
+        this.throwTriggerX = canvas.width - (130 + Math.random() * 140);
+    }
+
+    update() {
+        this.x -= getWorldSpeed() * 0.92;
+
+        if (this.canThrow && !this.hasThrown && this.x <= this.throwTriggerX) {
+            this.hasThrown = true;
+            this.throwAnimTimer = 18;
+            this.spawnThrownWeapon();
+        }
+
+        if (this.throwAnimTimer > 0) this.throwAnimTimer--;
+    }
+
+    spawnThrownWeapon() {
+        let wy = this.y + 12;
+        if (!this.isHighPlatform && this.weaponToThrow === 'BIG_SHURIKEN') {
+            wy = Math.random() < 0.5 ? (GROUND_Y - 46) : (GROUND_Y - 76);
+        } else if (!this.isHighPlatform) {
+            const heights = [GROUND_Y - 32, GROUND_Y - 56];
+            wy = heights[Math.floor(Math.random() * heights.length)];
+        }
+        obstacles.push(new Obstacle(this.weaponToThrow, this.x - 10, wy));
+        if (bossLevel >= 12 && Math.random() < 0.22) {
+            droneDisabledTimer = Math.max(droneDisabledTimer, 160);
+            addFloatingText('DRONE HIT!', ninja.x - 10, ninja.y - 20, '#ffb74d');
+        }
+        if (bossLevel >= 6) {
+            const volleyCount = bossLevel === 6 ? 2 : 1;
+            for (let i = 0; i < volleyCount; i++) {
+                const extraType = bossLevel >= 10 && this.weaponToThrow === 'BIG_SHURIKEN'
+                    ? 'BIG_SHURIKEN'
+                    : (bossLevel === 7 ? 'KUNAI' : 'SMALL_SHURIKEN');
+                obstacles.push(new Obstacle(extraType, this.x - 35 - i * 22, wy + (i % 2 ? 26 : -20)));
+            }
+        }
+    }
+
+    draw() {
+        const px = Math.floor(this.x);
+        const py = Math.floor(this.y);
+
+        if (this.isHighPlatform) {
+            ctx.fillStyle = '#5d4037';
+            ctx.fillRect(px - 8, py + this.height, 50, 6);
+            ctx.fillStyle = '#8d6e63';
+            ctx.fillRect(px - 6, py + this.height + 1, 46, 2);
+        }
+
+        const wave = Math.floor(frame / 5) % 2 === 0 ? 0 : 3;
+        ctx.fillStyle = '#ab47bc';
+        ctx.fillRect(px + 28, py + 4 + wave, 12, 4);
+
+        ctx.fillStyle = '#311b92';
+        ctx.fillRect(px + 6, py, 22, 16);
+        ctx.fillRect(px + 6, py + 16, 20, 18);
+
+        ctx.fillStyle = '#ab47bc';
+        ctx.fillRect(px + 6, py + 3, 22, 4);
+
+        ctx.fillStyle = '#ffcdd2';
+        ctx.fillRect(px + 6, py + 7, 11, 5);
+        ctx.fillStyle = '#d50000';
+        ctx.fillRect(px + 8, py + 8, 3, 3);
+
+        ctx.fillStyle = '#4527a0';
+        if (this.throwAnimTimer > 0) {
+            ctx.fillRect(px - 8, py + 16, 16, 6);
+        } else if (!this.hasThrown) {
+            ctx.fillRect(px + 14, py + 16, 12, 6);
+            ctx.fillStyle = this.weaponToThrow === 'BIG_SHURIKEN' ? '#ff1744' : '#00e5ff';
+            ctx.fillRect(px + 22, py + 12, 8, 8);
+        }
+
+        ctx.fillStyle = '#311b92';
+        if (this.isHighPlatform) {
+            ctx.fillRect(px + 8, py + 34, 6, 10);
+            ctx.fillRect(px + 18, py + 34, 6, 10);
+        } else if (Math.floor(frame / 6) % 2 === 0) {
+            ctx.fillRect(px + 7, py + 34, 7, 10);
+            ctx.fillRect(px + 18, py + 34, 7, 5);
+        } else {
+            ctx.fillRect(px + 7, py + 34, 7, 5);
+            ctx.fillRect(px + 18, py + 34, 7, 10);
+        }
+    }
+}
+
+class Obstacle {
+    constructor(type, startX, startY) {
+        this.type = type;
+        this.x = startX !== undefined ? startX : canvas.width + 30;
+        this.deflected = false;
+        this.vy = 0;
+        this.phase = Math.random() * Math.PI * 2;
+
+        if (this.type === 'SMALL_SHURIKEN') {
+            this.width = 22;
+            this.height = 22;
+            this.y = startY !== undefined ? startY : GROUND_Y - 35;
+            this.speedMult = 1.45;
+        } else if (this.type === 'KUNAI') {
+            this.width = 28;
+            this.height = 10;
+            this.y = startY !== undefined ? startY : GROUND_Y - 40;
+            this.speedMult = 1.6;
+        } else if (this.type === 'BIG_SHURIKEN') {
+            this.width = 46;
+            this.height = 46;
+            this.y = startY !== undefined ? startY : GROUND_Y - 46;
+            this.speedMult = 1.3;
+        } else if (this.type === 'MINE') {
+            this.width = 28;
+            this.height = 14;
+            this.y = GROUND_Y - this.height;
+            this.speedMult = 1.0;
+        } else if (this.type === 'TREE') {
+            this.width = 38;
+            this.height = 66;
+            this.y = GROUND_Y - this.height;
+            this.speedMult = 0.9;
+        } else if (this.type === 'BIRD') {
+            this.width = 38;
+            this.height = 22;
+            this.y = startY !== undefined ? startY : GROUND_Y - 57;
+            this.speedMult = 1.1;
+        } else if (this.type === 'LONG_OBSTACLE') {
+            this.width = 112;
+            this.height = 25;
+            this.y = GROUND_Y - 43;
+            this.speedMult = 1.0;
+        } else if (this.type === 'BOSS_FIRE' || this.type === 'FIRE_JUTSU') {
+            this.width = 30;
+            this.height = 22;
+            this.y = startY !== undefined ? startY : GROUND_Y - 50;
+            this.speedMult = 1.2;
+        } else if (this.type === 'WIND_JUTSU') {
+            this.width = 42;
+            this.height = 20;
+            this.y = startY !== undefined ? startY : GROUND_Y - 52;
+            this.speedMult = 1.5;
+        } else if (this.type === 'WATER_JUTSU') {
+            this.width = 38;
+            this.height = 30;
+            this.y = startY !== undefined ? startY : GROUND_Y - 55;
+            this.speedMult = 1.25;
+        } else if (this.type === 'EARTH_SPIKE') {
+            this.width = 42;
+            this.height = 34;
+            this.y = GROUND_Y - this.height;
+            this.speedMult = 0.95;
+        } else if (this.type === 'LIGHTNING') {
+            this.width = 24;
+            this.height = 66;
+            this.y = startY !== undefined ? startY : GROUND_Y - this.height;
+            this.speedMult = 1.8;
+        } else if (this.type === 'BIJUU') {
+            this.width = 72;
+            this.height = 62;
+            this.y = GROUND_Y - this.height;
+            this.speedMult = 1.4;
+        }
+    }
+
+    update() {
+        if (this.deflected) {
+            this.x += 15;
+            this.y += this.vy;
+        } else {
+            this.x -= getWorldSpeed() * this.speedMult;
+            if (this.type === 'BIRD') this.y += Math.sin(frame * 0.11 + this.phase) * 1.8;
+            if (this.type === 'LIGHTNING' && frame % 28 < 14) this.x -= 5;
+        }
+    }
+
+    draw() {
+        const px = Math.floor(this.x);
+        const py = Math.floor(this.y);
+
+        if (this.type === 'TREE') {
+            ctx.fillStyle = '#795548';
+            ctx.fillRect(px + 15, py + 28, 9, 38);
+            ctx.fillStyle = '#1f694c';
+            ctx.fillRect(px + 2, py + 11, 34, 28);
+            ctx.fillStyle = '#3a9a62';
+            ctx.fillRect(px + 8, py + 2, 22, 23);
+        } else if (this.type === 'BIRD') {
+            const flap = Math.floor(frame / 5) % 2;
+            ctx.fillStyle = '#26323f';
+            ctx.fillRect(px + 10, py + 9, 20, 9);
+            ctx.fillRect(px + 27, py + 6, 8, 8);
+            ctx.fillStyle = '#d7e5df';
+            ctx.fillRect(px + 32, py + 8, 6, 3);
+            ctx.fillStyle = '#394f62';
+            ctx.fillRect(px + 2, py + (flap ? 1 : 13), 14, 7);
+        } else if (this.type === 'LONG_OBSTACLE') {
+            ctx.fillStyle = '#654c3e';
+            ctx.fillRect(px, py + 5, this.width, 15);
+            ctx.fillStyle = '#a78562';
+            ctx.fillRect(px + 4, py + 5, this.width - 8, 4);
+            ctx.fillStyle = '#354b3c';
+            ctx.fillRect(px + 7, py + 20, 7, 5);
+            ctx.fillRect(px + this.width - 14, py + 20, 7, 5);
+        } else if (this.type === 'SMALL_SHURIKEN') {
+            ctx.fillStyle = isNight ? '#b0bec5' : '#455a64';
+            const spin = Math.floor(frame / 2) % 2 === 0;
+            if (spin) {
+                ctx.fillRect(px + 8, py, 6, 22);
+                ctx.fillRect(px, py + 8, 22, 6);
+            } else {
+                ctx.fillRect(px + 3, py + 3, 16, 16);
+            }
+            ctx.fillStyle = '#00e5ff';
+            ctx.fillRect(px + 9, py + 9, 4, 4);
+
+        } else if (this.type === 'KUNAI') {
+            ctx.fillStyle = '#d32f2f';
+            ctx.fillRect(px + 20, py + 3, 8, 4);
+            ctx.fillStyle = isNight ? '#cfd8dc' : '#37474f';
+            ctx.fillRect(px + 6, py + 1, 14, 8);
+            ctx.fillRect(px, py + 3, 6, 4);
+
+        } else if (this.type === 'BIG_SHURIKEN') {
+            const spin = Math.floor(frame / 3) % 2 === 0;
+            ctx.fillStyle = '#d50000';
+            if (spin) {
+                ctx.fillRect(px + 17, py, 12, 46);
+                ctx.fillRect(px, py + 17, 46, 12);
+                ctx.fillRect(px + 8, py + 8, 30, 30);
+            } else {
+                ctx.fillRect(px + 6, py + 6, 34, 34);
+                ctx.fillRect(px + 19, py - 2, 8, 50);
+                ctx.fillRect(px - 2, py + 19, 50, 8);
+            }
+            ctx.fillStyle = '#ffeb3b';
+            ctx.fillRect(px + 18, py + 18, 10, 10);
+            ctx.fillStyle = '#212121';
+            ctx.fillRect(px + 21, py + 21, 4, 4);
+
+        } else if (this.type === 'BOSS_FIRE' || this.type === 'FIRE_JUTSU') {
+            ctx.fillStyle = '#a5222e';
+            ctx.fillRect(px + 3, py + 7, 23, 12);
+            ctx.fillStyle = '#ff6b35';
+            ctx.fillRect(px + 10, py + 1, 15, 20);
+            ctx.fillStyle = '#ffd36e';
+            ctx.fillRect(px + 16, py + 6, 11, 10);
+        } else if (this.type === 'WIND_JUTSU') {
+            ctx.fillStyle = '#b6fff1';
+            ctx.beginPath();
+            ctx.moveTo(px, py + 10);
+            ctx.quadraticCurveTo(px + 18, py - 4, px + 42, py + 10);
+            ctx.quadraticCurveTo(px + 18, py + 24, px, py + 10);
+            ctx.fill();
+            ctx.fillStyle = '#eaffff';
+            ctx.fillRect(px + 12, py + 8, 24, 4);
+        } else if (this.type === 'WATER_JUTSU') {
+            ctx.fillStyle = '#167fb2';
+            ctx.beginPath();
+            ctx.ellipse(px + 18, py + 15, 18, 12, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#b7f4ff';
+            ctx.fillRect(px + 8, py + 8, 17, 5);
+        } else if (this.type === 'EARTH_SPIKE') {
+            ctx.fillStyle = '#7b5137';
+            ctx.beginPath();
+            ctx.moveTo(px, py + this.height);
+            ctx.lineTo(px + 20, py);
+            ctx.lineTo(px + this.width, py + this.height);
+            ctx.closePath();
+            ctx.fill();
+            ctx.fillStyle = '#c28a4f';
+            ctx.fillRect(px + 18, py + 8, 5, 23);
+        } else if (this.type === 'LIGHTNING') {
+            ctx.fillStyle = '#ffe45c';
+            ctx.beginPath();
+            ctx.moveTo(px + 12, py);
+            ctx.lineTo(px + 2, py + 34);
+            ctx.lineTo(px + 13, py + 34);
+            ctx.lineTo(px + 6, py + 66);
+            ctx.lineTo(px + 24, py + 24);
+            ctx.lineTo(px + 14, py + 24);
+            ctx.closePath();
+            ctx.fill();
+        } else if (this.type === 'BIJUU') {
+            ctx.fillStyle = '#922b3b';
+            ctx.fillRect(px + 12, py + 18, 48, 34);
+            ctx.fillStyle = '#e14d49';
+            ctx.fillRect(px + 22, py + 8, 34, 20);
+            ctx.fillStyle = '#ffc857';
+            ctx.fillRect(px + 29, py + 14, 7, 6);
+            ctx.fillRect(px + 44, py + 14, 7, 6);
+            for (let tail = 0; tail < 4; tail++) {
+                ctx.fillStyle = tail % 2 ? '#c73d44' : '#f16a4d';
+                ctx.fillRect(px - tail * 9, py + 25 + tail * 4, 17, 5);
+            }
+        } else if (this.type === 'MINE') {
+            ctx.fillStyle = '#37474f';
+            ctx.fillRect(px + 2, py + 6, 24, 8);
+            ctx.fillStyle = '#263238';
+            ctx.fillRect(px + 6, py + 2, 16, 4);
+            ctx.fillStyle = Math.floor(frame / 7) % 2 === 0 ? '#ff1744' : '#ff9100';
+            ctx.fillRect(px + 11, py - 2, 6, 4);
+        }
+    }
+}
+
+class BonusItem {
+    constructor() {
+        const availableTypes = ['EXTRA_LIFE'];
+        if (bossLevel >= 3) availableTypes.push('EXPLOSIVE_PACK');
+        if (bossLevel >= 4) availableTypes.push('FIREARM_CRATE');
+        if (bossLevel >= 6) availableTypes.push('CLONE_SCROLL');
+        this.type = availableTypes[Math.floor(Math.random() * availableTypes.length)];
+        this.width = 26;
+        this.height = 24;
+        this.x = canvas.width + 30;
+        this.baseY = GROUND_Y - 55 - Math.random() * 55;
+        this.y = this.baseY;
+    }
+
+    update() {
+        this.x -= getWorldSpeed() * 0.92;
+        this.y = this.baseY + Math.sin(frame * 0.1) * 6;
+    }
+
+    draw() {
+        const px = Math.floor(this.x);
+        const py = Math.floor(this.y);
+
+        if (this.type === 'CLONE_SCROLL') {
+            ctx.fillStyle = '#0288d1';
+            ctx.fillRect(px + 4, py + 2, 16, 20);
+            ctx.fillStyle = '#80d8ff';
+            ctx.fillRect(px + 8, py + 6, 8, 12);
+            ctx.fillStyle = '#ffb300';
+            ctx.fillRect(px + 2, py, 20, 3);
+            ctx.fillRect(px + 2, py + 21, 20, 3);
+
+        } else if (this.type === 'EXPLOSIVE_PACK') {
+            ctx.fillStyle = '#e65100';
+            ctx.fillRect(px + 2, py + 2, 20, 20);
+            ctx.fillStyle = '#ffca28';
+            ctx.fillRect(px + 6, py + 6, 12, 12);
+            ctx.fillStyle = '#d32f2f';
+            ctx.fillRect(px + 10, py + 4, 4, 16);
+
+        } else if (this.type === 'FIREARM_CRATE') {
+            ctx.fillStyle = '#4a148c';
+            ctx.fillRect(px, py + 2, 26, 20);
+            ctx.fillStyle = '#ffb300';
+            ctx.fillRect(px, py + 2, 26, 3);
+            ctx.fillRect(px, py + 19, 26, 3);
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(px + 6, py + 8, 14, 5);
+            ctx.fillRect(px + 6, py + 12, 5, 5);
+
+        } else if (this.type === 'EXTRA_LIFE') {
+            ctx.fillStyle = '#e53935';
+            ctx.fillRect(px + 3, py + 4, 7, 7);
+            ctx.fillRect(px + 14, py + 4, 7, 7);
+            ctx.fillRect(px + 2, py + 8, 20, 7);
+            ctx.fillRect(px + 5, py + 15, 14, 4);
+            ctx.fillRect(px + 9, py + 19, 6, 3);
+            ctx.fillStyle = '#ffcdd2';
+            ctx.fillRect(px + 5, py + 6, 3, 3);
+        }
+    }
+}
+
+function killEnemy(index, methodText = 'MUSUH TEWAS!') {
+    const en = enemies[index];
+    createExplosion(en.x + 16, en.y + 20, '#ab47bc', 28);
+    sfx.explosion();
+    comboCount = comboTimer > 0 ? comboCount + 1 : 1;
+    comboTimer = 210;
+    const comboBonus = comboCount % 3 === 0 ? 50 : 0;
+    score += 100 + comboBonus;
+    if (bossLevel >= 11 && chakraCharges < MAX_CHAKRA) {
+        chakraCharges++;
+        addFloatingText(`CHAKRA +1 (${chakraCharges}/${MAX_CHAKRA})`, en.x, en.y - 28, '#66e4e6');
+        updateControlsState();
+    }
+    const comboLabel = comboBonus ? ` KOMBO ${comboCount} +${comboBonus}!` : '';
+    addFloatingText(`${methodText} +100${comboLabel}`, en.x, en.y - 12, '#ffeb3b');
+    enemies.splice(index, 1);
+    updateMissionDisplay();
+}
+
+function takePlayerHit(message) {
+    invulnerableTimer = 60;
+    sfx.hurt();
+    createExplosion(ninja.x + 15, ninja.y + 20, '#ff1744', 22);
+    if (chakraArmor > 0) {
+        chakraArmor--;
+        addFloatingText(`CHAKRA ARMOR -1 (${chakraArmor})`, ninja.x + 20, ninja.y - 15, '#66e4e6');
+        return;
+    }
+
+    lives--;
+    addFloatingText(message, ninja.x + 20, ninja.y - 15, '#ff1744');
+    if (lives <= 0) triggerGameOver();
+}
+
+// Dekorasi Latar
+let clouds = [
+    { x: 120, y: 55 },
+    { x: 420, y: 80 },
+    { x: 720, y: 45 }
+];
+let groundDots = [];
+for (let i = 0; i < 40; i++) {
+    groundDots.push({
+        x: Math.random() * canvas.width,
+        y: GROUND_Y + 6 + Math.random() * 25,
+        w: Math.random() > 0.5 ? 5 : 2
+    });
+}
+
+function drawEnvironment() {
+    isNight = Math.floor(score / 450) % 2 === 1;
+    const levelTheme = bossLevel >= 12 ? 'inferno'
+        : bossLevel >= 9 ? 'swamp'
+            : bossLevel >= 6 ? 'countryside'
+                : bossLevel >= 3 ? 'city' : 'forest';
+    const skyColors = {
+        forest: isNight ? ['#111827', '#303953'] : ['#77b9cf', '#d6e8df'],
+        city: isNight ? ['#10182b', '#37445c'] : ['#65809a', '#c5c6ba'],
+        countryside: isNight ? ['#152231', '#394752'] : ['#7aa7a1', '#d5d9bb'],
+        swamp: isNight ? ['#131a24', '#343746'] : ['#657c71', '#c3c0a1'],
+        inferno: ['#32151f', '#9c342e']
+    };
+
+    const sky = ctx.createLinearGradient(0, 0, 0, GROUND_Y);
+    sky.addColorStop(0, skyColors[levelTheme][0]);
+    sky.addColorStop(1, skyColors[levelTheme][1]);
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    if (isNight) {
+        ctx.fillStyle = '#fff9c4';
+        stars.forEach(s => {
+            if (Math.floor((frame + s.blinkOffset) / 25) % 2 === 0) {
+                ctx.fillRect(s.x, s.y, s.size, s.size);
+            }
+        });
+        ctx.fillStyle = '#fff59d';
+        ctx.fillRect(735, 42, 28, 28);
+        ctx.fillStyle = '#12131c';
+        ctx.fillRect(727, 38, 22, 24);
+    } else {
+        ctx.fillStyle = 'rgba(255, 197, 92, 0.16)';
+        ctx.beginPath();
+        ctx.arc(750, 58, 34, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#ffc65c';
+        ctx.fillRect(738, 46, 24, 24);
+        ctx.fillStyle = '#ffe7a6';
+        ctx.fillRect(742, 50, 16, 16);
+    }
+
+    ctx.fillStyle = levelTheme === 'inferno' ? 'rgba(73, 26, 39, 0.92)'
+        : levelTheme === 'swamp' ? 'rgba(40, 58, 52, 0.9)'
+            : isNight ? 'rgba(31, 40, 61, 0.95)' : 'rgba(75, 120, 132, 0.5)';
+    ctx.beginPath();
+    ctx.moveTo(0, 188);
+    ctx.lineTo(105, 118);
+    ctx.lineTo(178, 181);
+    ctx.lineTo(282, 102);
+    ctx.lineTo(391, 184);
+    ctx.lineTo(505, 126);
+    ctx.lineTo(615, 184);
+    ctx.lineTo(731, 110);
+    ctx.lineTo(850, 185);
+    ctx.lineTo(850, GROUND_Y);
+    ctx.lineTo(0, GROUND_Y);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.fillStyle = levelTheme === 'inferno' ? 'rgba(39, 22, 38, 0.94)'
+        : levelTheme === 'swamp' ? 'rgba(31, 43, 42, 0.92)'
+            : isNight ? 'rgba(20, 29, 45, 0.9)' : 'rgba(48, 92, 101, 0.48)';
+    ctx.beginPath();
+    ctx.moveTo(0, 213);
+    ctx.lineTo(112, 166);
+    ctx.lineTo(216, 207);
+    ctx.lineTo(345, 151);
+    ctx.lineTo(470, 211);
+    ctx.lineTo(608, 160);
+    ctx.lineTo(735, 209);
+    ctx.lineTo(850, 164);
+    ctx.lineTo(850, GROUND_Y);
+    ctx.lineTo(0, GROUND_Y);
+    ctx.closePath();
+    ctx.fill();
+
+    if (levelTheme === 'city') {
+        ctx.fillStyle = isNight ? '#202b40' : '#647181';
+        for (let i = 0; i < 9; i++) {
+            const bx = i * 105 - ((frame * getWorldSpeed() * 0.12) % 105);
+            const bh = 35 + (i * 37 % 55);
+            ctx.fillRect(bx, GROUND_Y - 36 - bh, 68, bh + 36);
+            ctx.fillStyle = '#d7bd74';
+            for (let wy = 0; wy < bh; wy += 18) ctx.fillRect(bx + 12, GROUND_Y - 30 - bh + wy, 7, 6);
+            ctx.fillStyle = isNight ? '#202b40' : '#647181';
+        }
+    } else if (levelTheme === 'countryside') {
+        ctx.fillStyle = isNight ? '#243b36' : '#66836b';
+        for (let i = 0; i < 5; i++) {
+            const hx = i * 185 - ((frame * getWorldSpeed() * 0.1) % 185);
+            const hy = 179 + (i % 2) * 15;
+            ctx.fillRect(hx, hy, 66, 42);
+            ctx.beginPath();
+            ctx.moveTo(hx - 8, hy + 2);
+            ctx.lineTo(hx + 33, hy - 26);
+            ctx.lineTo(hx + 75, hy + 2);
+            ctx.closePath();
+            ctx.fill();
+        }
+    } else if (levelTheme === 'swamp') {
+        ctx.fillStyle = 'rgba(190, 204, 185, 0.12)';
+        ctx.fillRect(0, 184, canvas.width, 16);
+        ctx.fillRect(0, 218, canvas.width, 9);
+        ctx.fillStyle = '#2c3b38';
+        for (let i = 0; i < 6; i++) {
+            const tx = i * 160 - ((frame * getWorldSpeed() * 0.08) % 160);
+            ctx.fillRect(tx + 20, 126, 8, 118);
+            ctx.fillRect(tx, 142, 49, 8);
+            ctx.fillRect(tx + 1, 142, 8, 33);
+            ctx.fillRect(tx + 40, 142, 8, 29);
+        }
+    } else if (levelTheme === 'inferno') {
+        ctx.fillStyle = 'rgba(255, 75, 35, 0.18)';
+        ctx.fillRect(0, 205, canvas.width, 30);
+        for (let i = 0; i < 24; i++) {
+            const ex = (i * 41 + frame * 2) % canvas.width;
+            const ey = 178 + ((i * 31 + frame * 3) % 64);
+            ctx.fillStyle = i % 2 ? '#ffae45' : '#ff503c';
+            ctx.fillRect(ex, ey, 3, 5);
+        }
+    }
+
+    ctx.fillStyle = isNight ? '#343d54' : '#f1f8ed';
+    clouds.forEach(c => {
+        if (isGameStarted && !isGameOver && !isPaused && !isLevelSplashActive()) c.x -= getWorldSpeed() * 0.2;
+        if (c.x < -60) c.x = canvas.width + 50;
+        ctx.fillRect(Math.floor(c.x), c.y, 46, 12);
+        ctx.fillRect(Math.floor(c.x) + 10, c.y - 6, 26, 6);
+    });
+
+    ctx.fillStyle = levelTheme === 'inferno' ? '#3d262b'
+        : levelTheme === 'swamp' ? '#30423a'
+            : isNight ? '#1d2933' : '#647f70';
+    ctx.fillRect(0, GROUND_Y, canvas.width, canvas.height - GROUND_Y);
+
+    ctx.fillStyle = isNight ? '#a4bac4' : '#e7cc88';
+    ctx.fillRect(0, GROUND_Y, canvas.width, 4);
+    ctx.fillStyle = isNight ? '#263944' : '#526b5c';
+    ctx.fillRect(0, GROUND_Y + 4, canvas.width, 2);
+
+    groundDots.forEach(d => {
+        if (isGameStarted && !isGameOver && !isPaused && !isLevelSplashActive()) d.x -= getWorldSpeed();
+        if (d.x < 0) d.x = canvas.width + Math.random() * 40;
+        ctx.fillRect(Math.floor(d.x), d.y, d.w, 2);
+    });
+}
+
+function checkOverlap(a, b, pad = 3) {
+    return (
+        a.x + pad < b.x + b.width - pad &&
+        a.x + a.width - pad > b.x + pad &&
+        a.y + pad < b.y + b.height - pad &&
+        a.y + a.height - pad > b.y + pad
+    );
+}
+
+const levelRules = {
+    1: { feature: 'Jump and crouch', obstacle: 'Trees and birds appear. Enemy ninjas do not throw weapons. The Shogun throws small shuriken and escapes after 300 points.', speed: 1 },
+    2: { feature: 'Slash to parry', obstacle: 'Ninjas and the Shogun throw small shuriken only. Parried Shogun shuriken deal damage. The Shogun escapes after 320 points.', speed: 1.5 },
+    3: { feature: 'Kunai and small shuriken', obstacle: 'Ninjas and the Shogun can throw kunai. The background changes to the city.', speed: 2 },
+    4: { feature: 'Firearm', obstacle: 'Large shuriken appear and cannot be parried.', speed: 2.5 },
+    5: { feature: 'Double jump and long overhead platforms', obstacle: 'Land mines and long overhead platforms appear.', speed: 2.5 },
+    6: { feature: 'Shadow clone shield', obstacle: 'Ninjas throw volleys of small shuriken. The background changes to the countryside.', speed: 3 },
+    7: { feature: 'Slash to parry kunai', obstacle: 'Ninjas can throw pairs of kunai.', speed: 3.5 },
+    8: { feature: 'Ranged slash against regular enemies', obstacle: 'The Shogun gains Fire Jutsu that grows stronger with each level.', speed: 3.5 },
+    9: { feature: 'Stronger jumps and Kawarimi', obstacle: 'Move vertically to evade attacks. The background changes to the misty swamp.', speed: 4 },
+    10: { feature: 'Chakra armor absorbs three hits', obstacle: 'Large shuriken arrive in pairs.', speed: 4.5 },
+    11: { feature: 'Choose one permanent elemental Jutsu', obstacle: 'Kills fill the Chakra meter. The Shogun adds one projectile per level, up to eight, and grows stronger. Move forward and backward.', speed: 4.5 },
+    12: { feature: 'Ninja support drone', obstacle: 'The Shogun adds Wind, Water, and Earth Jutsu. The background turns infernal.', speed: 5 },
+    13: { feature: 'Elemental Jutsu grows stronger', obstacle: 'The Shogun advances and adds Lightning attacks.', speed: 5.5 },
+    14: { feature: 'Horse mount', obstacle: 'The Shogun summons the Ten-Tails Bijuu. Your Jutsu continues to grow stronger.', speed: 5.5 },
+    15: { feature: 'Shogun HP and all Jutsu keep increasing', obstacle: 'The Shogun gains more HP and stronger elemental attacks at every level.', speed: 5.5 }
+};
+
+function getLevelRule(level) {
+    return levelRules[Math.min(level, 15)];
+}
+
+function getWorldSpeed() {
+    const levelSpeed = getLevelRule(bossLevel).speed;
+    return gameSpeed * (1 + (levelSpeed - 1) * 0.12);
+}
+
+function getBossSurvivalPoints(level) {
+    if (level === 1) return 300;
+    if (level === 2) return 320;
+    return Math.max(120, 240 - (level - 2) * 15);
+}
+
+function updateControlsState() {
+    gameButtons.slash.disabled = bossLevel < 2;
+    gameButtons.kunai.disabled = bossLevel < 3;
+    gameButtons.gun.disabled = bossLevel < 4;
+    gameButtons.kawarimi.disabled = bossLevel < 9;
+    gameButtons.fireJutsu.disabled = bossLevel < 11 || !selectedElement || chakraCharges < 3;
+    gameButtons.moveLeft.disabled = bossLevel < 11;
+    gameButtons.moveRight.disabled = bossLevel < 11;
+}
+
+function completeBoss(defeated) {
+    activeBoss = null;
+    bossLevel++;
+    levelStartScore = score;
+    nextBossScore = Math.ceil(score + 700);
+    if (bossLevel === 10) chakraArmor = 3;
+    if (bossLevel === 11 && !selectedElement) pendingElementChoice = true;
+    bossWarningTimer = 0;
+    obstacles = [];
+    playerProjectiles = [];
+    enemies = [];
+    if (!defeated) {
+        addFloatingText('SHOGUN ESCAPED! NO BONUS', canvas.width / 2, 95, '#ffb74d');
+    }
+    updateMissionDisplay();
+    showLevelSplash();
+}
+
+function escapeBoss() {
+    if (!activeBoss) return;
+    completeBoss(false);
+}
+
+const missionChapters = [
+    { title: 'The Lost Seal', story: 'Defend Kage Village and follow the stolen seal.' },
+    { title: 'Forbidden Forest', story: 'Parry the shinobi attacks on the road to the fortress.' },
+    { title: 'Neon District', story: 'Cross the city rooftops and pursue the Shogun.' },
+    { title: 'Weapon Forge', story: 'Master new weapons before the Shogun blocks the pass.' },
+    { title: 'Broken Causeway', story: 'Clear the mines and cross the long platforms.' },
+    { title: 'Hidden Countryside', story: 'Protect the villages from the Shogun’s advancing army.' },
+    { title: 'Kunai Pass', story: 'Turn the enemy weapons back against the Shogun.' },
+    { title: 'Shogun Citadel', story: 'Strike from a distance as the Shogun unleashes Fire Jutsu.' },
+    { title: 'Misty Marsh', story: 'Use Kawarimi and vertical movement to escape the fog.' },
+    { title: 'Chakra Bastion', story: 'Test your new armor against the Shogun’s paired attacks.' },
+    { title: 'Elemental Path', story: 'Choose your element and build Chakra with every victory.' },
+    { title: 'Infernal Frontier', story: 'Your support drone joins the fight against elemental attacks.' },
+    { title: 'Stormfront', story: 'Strengthen your chosen Jutsu as lightning closes in.' },
+    { title: 'Ten-Tails Awakening', story: 'Mount your horse and face the Shogun’s Bijuu.' },
+    { title: 'Endless Shogun', story: 'The Shogun grows stronger with every level. Keep fighting.' }
+];
+
+function updateMissionDisplay() {
+    const chapterIndex = Math.min(bossLevel - 1, missionChapters.length - 1);
+    const chapter = missionChapters[chapterIndex];
+    const levelRule = getLevelRule(bossLevel);
+    document.getElementById('missionEyebrow').textContent =
+        `LEVEL ${String(bossLevel).padStart(2, '0')} · CHAPTER ${String(chapterIndex + 1).padStart(2, '0')}`;
+    document.getElementById('missionTitle').textContent = chapter.title;
+    document.getElementById('missionStory').textContent =
+        `${chapter.story} New skill: ${levelRule.feature}.`;
+    updateControlsState();
+
+    let progress;
+    if (activeBoss) {
+        progress = Math.round((1 - activeBoss.hp / activeBoss.maxHp) * 100);
+        document.getElementById('missionGoal').textContent =
+            `Shogun Lv.${activeBoss.level} · ${activeBoss.hp}/${activeBoss.maxHp} HP · escapes at ${Math.ceil(activeBoss.escapeScore).toLocaleString('en-US')} points`;
+        document.getElementById('missionHint').textContent = levelRule.obstacle;
+    } else {
+        progress = Math.min(100, Math.floor(
+            (score - levelStartScore) / (nextBossScore - levelStartScore) * 100
+        ));
+        document.getElementById('missionGoal').textContent =
+            `Next target: Shogun · ${Math.ceil(nextBossScore).toLocaleString('en-US')} points`;
+        document.getElementById('missionHint').textContent = levelRule.obstacle;
+    }
+
+    document.getElementById('missionProgress').style.width = `${progress}%`;
+    document.querySelector('.progress-track').setAttribute('aria-valuenow', String(progress));
+}
+
+updateMissionDisplay();
+
+function drawUI() {
+    const viewWidth = canvas.clientWidth || canvas.width;
+    const viewHeight = canvas.clientHeight || canvas.height;
+    const compact = viewWidth < 520;
+    ctx.save();
+    ctx.setTransform(canvas.width / viewWidth, 0, 0, canvas.height / viewHeight, 0, 0);
+
+    const hudHeight = compact ? 46 : 36;
+    ctx.fillStyle = 'rgba(9, 14, 24, 0.82)';
+    ctx.fillRect(0, 0, viewWidth, hudHeight);
+    ctx.font = compact ? 'bold 10px "Courier New", monospace' : 'bold 12px "Courier New", monospace';
+    ctx.textAlign = 'left';
+
+    ctx.fillStyle = '#e53935';
+    if (compact) {
+        ctx.fillText(`HP ${lives}`, 8, 16);
+        ctx.fillStyle = '#ffb74d';
+        ctx.fillText(`K ${bossLevel >= 3 ? explosiveKunaiCount : '-'}`, 52, 16);
+        ctx.fillStyle = '#ce93d8';
+        ctx.fillText(`AM ${bossLevel >= 4 ? gunAmmoCount : '-'}`, 91, 16);
+        ctx.fillStyle = chakraCharges ? '#66e4e6' : '#b9c3d2';
+        ctx.fillText(`CH ${bossLevel >= 11 ? `${chakraCharges}/${MAX_CHAKRA}` : '-'}`, 127, 16);
+        ctx.fillStyle = '#66e4e6';
+        ctx.fillText(`LV ${bossLevel}`, 170, 16);
+    } else {
+        ctx.fillText(`HP ${lives}`, 14, 23);
+        ctx.fillStyle = '#ffb74d';
+        ctx.fillText(`KUNAI ${bossLevel >= 3 ? explosiveKunaiCount : '-'}`, 88, 23);
+        ctx.fillStyle = '#ce93d8';
+        ctx.fillText(`AMMO ${bossLevel >= 4 ? gunAmmoCount : '-'}`, 225, 23);
+        ctx.fillStyle = '#66e4e6';
+        ctx.fillText(`CHAKRA ${bossLevel >= 11 ? `${chakraCharges}/${MAX_CHAKRA} ${selectedElement}` : '-'}`, 360, 23);
+        ctx.fillStyle = chakraArmor ? '#66e4e6' : '#b9c3d2';
+        ctx.fillText(`ARMOR ${bossLevel >= 10 ? chakraArmor : '-'}`, 510, 23);
+        if (comboTimer > 0 && comboCount > 1) {
+            ctx.fillStyle = '#ffc857';
+            ctx.fillText(`COMBO x${comboCount}`, 625, 23);
+        }
+    }
+
+    ctx.textAlign = 'right';
+    ctx.fillStyle = '#edf2fb';
+    const scoreStr = String(Math.floor(score)).padStart(5, '0');
+    const highStr = String(Math.floor(highScore)).padStart(5, '0');
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#66e4e6';
+    ctx.fillText(`LV ${bossLevel}`, compact ? 220 : 485, compact ? 16 : 23);
+    ctx.textAlign = 'right';
+    ctx.fillStyle = '#edf2fb';
+    ctx.fillText(`HI ${highStr}  SCORE ${scoreStr}`, viewWidth - 10, compact ? 36 : 23);
+    if (bossLevel >= 11) {
+        const chakraX = compact ? 124 : 360;
+        const chakraY = compact ? 21 : 28;
+        const chakraWidth = compact ? 48 : 72;
+        ctx.fillStyle = 'rgba(255,255,255,.2)';
+        ctx.fillRect(chakraX, chakraY, chakraWidth, 4);
+        ctx.fillStyle = '#66e4e6';
+        ctx.fillRect(chakraX, chakraY, chakraWidth * chakraCharges / MAX_CHAKRA, 4);
+    }
+
+    if (bossWarningTimer > 0 && Math.floor(frame / 6) % 2 === 0) {
+        ctx.fillStyle = '#ff1744';
+        ctx.textAlign = 'center';
+        ctx.font = compact ? 'bold 11px "Courier New", monospace' : 'bold 18px "Courier New", monospace';
+        ctx.fillText('WARNING: SHOGUN APPROACHING!', viewWidth / 2, compact ? 61 : 82);
+    }
+
+    if (isPaused) {
+        ctx.fillStyle = 'rgba(7, 11, 19, 0.72)';
+        ctx.fillRect(0, 0, viewWidth, viewHeight);
+        ctx.fillStyle = '#ffffff';
+        ctx.textAlign = 'center';
+        ctx.font = compact ? 'bold 17px "Courier New", monospace' : 'bold 27px "Courier New", monospace';
+        ctx.fillText('PAUSED', viewWidth / 2, viewHeight / 2 - 8);
+        ctx.fillStyle = '#c4cee0';
+        ctx.font = compact ? '7px "Courier New", monospace' : '13px "Courier New", monospace';
+        ctx.fillText('Press P / Esc or START to resume', viewWidth / 2, viewHeight / 2 + (compact ? 8 : 22));
+    }
+    ctx.restore();
+}
+
+function triggerGameOver() {
+    if (isGameOver) return;
+    isGameOver = true;
+    finalScore = Math.floor(score);
+    isPaused = false;
+    keys.jump = false;
+    keys.crouch = false;
+    btnPause.disabled = true;
+    btnPause.textContent = 'START [P]';
+    sfx.gameOver();
+    resultPlayer.textContent = playerName || 'Ninja';
+    resultScore.textContent = finalScore.toLocaleString('en-US');
+    resultScreen.hidden = false;
+    shareOptions.hidden = true;
+    shareStatus.textContent = 'Preparing your score card...';
+    scoreCardBlob = null;
+    shareScoreButton.disabled = true;
+    getScoreCardBlob()
+        .then(() => {
+            if (isGameOver) shareStatus.textContent = 'Score card ready to share.';
+        })
+        .catch((error) => {
+            if (isGameOver) shareStatus.textContent = 'Score card unavailable. You can still share your score link.';
+            console.error('Score card preparation failed:', error);
+        })
+        .finally(() => {
+            shareScoreButton.disabled = false;
+        });
+    if (score > highScore) {
+        highScore = score;
+        localStorage.setItem('ninjaWarfareV4High', Math.floor(highScore));
+    }
+}
+
+function resetGame() {
+    score = 0;
+    gameSpeed = 5.8;
+    frame = 0;
+    lives = 3;
+    explosiveKunaiCount = 2;
+    gunAmmoCount = 3;
+    hasShadowClone = false;
+    chakraCharges = 0;
+    chakraArmor = 0;
+    selectedElement = '';
+    pendingElementChoice = false;
+    levelSplashUntil = 0;
+    levelSplash.hidden = true;
+    chakraChoiceScreen.hidden = true;
+    droneCooldown = 0;
+    droneDisabledTimer = 0;
+    kawarimiCooldown = 0;
+    fireJutsuCooldown = 0;
+    invulnerableTimer = 0;
+    activeBoss = null;
+    nextBossScore = 1000;
+    levelStartScore = 0;
+    bossLevel = 1;
+    bossWarningTimer = 0;
+    isPaused = false;
+    comboCount = 0;
+    comboTimer = 0;
+    obstacles = [];
+    enemies = [];
+    items = [];
+    playerProjectiles = [];
+    particles = [];
+    floatingTexts = [];
+    spawnTimer = 45;
+    itemTimer = 150;
+    isGameOver = false;
+    keys.jump = false;
+    keys.crouch = false;
+    keys.left = false;
+    keys.right = false;
+    keys.up = false;
+    keys.down = false;
+    ninja.jumpCount = 0;
+    ninja.jumpRequested = false;
+    ninja.y = GROUND_Y - ninja.normalHeight;
+    ninja.dy = 0;
+    ninja.grounded = true;
+    ninja.crouching = false;
+    ninja.height = ninja.normalHeight;
+    ninja.slashTimer = 0;
+    ninja.slashCooldown = 0;
+    ninja.gunTimer = 0;
+    btnPause.disabled = false;
+    btnPause.textContent = 'START [P]';
+    btnPause.setAttribute('aria-label', 'Pause game');
+    updateMissionDisplay();
+}
+
+let spawnTimer = 50;
+let itemTimer = 160;
+
+function gameLoop() {
+    if (levelSplashUntil && !isLevelSplashActive()) {
+        levelSplashUntil = 0;
+        levelSplash.hidden = true;
+        if (pendingElementChoice) showElementChoice();
+    }
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    drawEnvironment();
+
+    if (isGameStarted && !isGameOver && !isPaused && !isLevelSplashActive() && chakraChoiceScreen.hidden) {
+        frame++;
+        score += 0.16;
+        gameSpeed = Math.min(10.5, gameSpeed + 0.0009);
+        if (invulnerableTimer > 0) invulnerableTimer--;
+        if (bossWarningTimer > 0) bossWarningTimer--;
+        if (comboTimer > 0) {
+            comboTimer--;
+            if (comboTimer === 0) comboCount = 0;
+        }
+        missionRefreshTimer++;
+        if (missionRefreshTimer >= 12) {
+            missionRefreshTimer = 0;
+            updateMissionDisplay();
+        }
+
+        ninja.update();
+        if (bossLevel >= 12 && droneDisabledTimer <= 0 && droneCooldown <= 0) {
+            const target = enemies[0] || activeBoss;
+            if (target) {
+                playerProjectiles.push({
+                    type: 'DRONE_BULLET',
+                    x: ninja.x + 38,
+                    y: target.y + target.height / 2 - 4,
+                    width: 18,
+                    height: 8,
+                    speed: 17,
+                    damage: 1
+                });
+                droneCooldown = 75;
+            }
+        }
+
+        // Cek Trigger Boss Setiap Kelipatan 1.000 Poin
+        if (!activeBoss && score >= nextBossScore) {
+            activeBoss = new ShogunBoss(bossLevel);
+            enemies = []; // Bersihkan musuh biasa saat Boss masuk
+            bossWarningTimer = 110;
+            sfx.bossAlert();
+            updateMissionDisplay();
+        }
+
+        // Update Boss jika aktif, atau spawn musuh reguler
+        if (activeBoss) {
+            const bossInArena = activeBoss;
+            activeBoss.update();
+
+            // Cek jika pemain menebas Boss secara langsung
+            if (activeBoss === bossInArena && ninja.slashTimer > 0 &&
+                checkOverlap(ninja.getSlashHitbox(), activeBoss, 0)) {
+                ninja.slashTimer = 0;
+                activeBoss.takeDamage(1, 'TEBASAN!');
+            }
+            if (activeBoss === bossInArena && score >= bossInArena.escapeScore) {
+                escapeBoss();
+            }
+        } else {
+            spawnTimer--;
+            if (spawnTimer <= 0) {
+                if (bossLevel <= 2 && Math.random() < 0.4) {
+                    obstacles.push(new Obstacle(Math.random() < 0.5 ? 'TREE' : 'BIRD'));
+                } else if (bossLevel >= 5 && Math.random() >= 0.68) {
+                    obstacles.push(new Obstacle(Math.random() < 0.5 ? 'MINE' : 'LONG_OBSTACLE'));
+                } else {
+                    enemies.push(new EnemyNinja());
+                }
+                spawnTimer = Math.floor(65 + Math.random() * 55 - Math.min(gameSpeed * 2, 28));
+            }
+        }
+
+        // Spawn Item Bonus (Lebih sering muncul saat melawan Boss agar pemain punya amunisi)
+        itemTimer--;
+        if (itemTimer <= 0) {
+            items.push(new BonusItem());
+            itemTimer = activeBoss
+                ? Math.floor(115 + Math.random() * 85)
+                : Math.floor(185 + Math.random() * 140);
+        }
+
+        // Update Proyektil Pemain (Kunai Peledak & Peluru Senjata Api)
+        for (let i = playerProjectiles.length - 1; i >= 0; i--) {
+            const proj = playerProjectiles[i];
+            proj.x += proj.speed;
+            if (proj.life !== undefined) proj.life--;
+            if (proj.life !== undefined && proj.life <= 0) {
+                playerProjectiles.splice(i, 1);
+                continue;
+            }
+
+            particles.push({
+                x: proj.x,
+                y: proj.y + 4,
+                vx: -2,
+                vy: (Math.random() - 0.5) * 2,
+                size: proj.type === 'BULLET' ? 5 : 4,
+                color: proj.type === 'BULLET' ? '#e040fb' : (proj.type === 'SLASH_WAVE' ? '#66e4e6' : '#ff9800'),
+                life: 7
+            });
+
+            let hitSomething = false;
+
+            // 1. Cek kena Rintangan
+            for (let j = obstacles.length - 1; j >= 0; j--) {
+                if (!obstacles[j].deflected && checkOverlap(proj, obstacles[j], -2)) {
+                    createExplosion(obstacles[j].x + 15, obstacles[j].y + 15, '#ff3d00', 22);
+                    sfx.explosion();
+                    addFloatingText('HANCUR! +30', obstacles[j].x, obstacles[j].y, '#ff9100');
+                    score += 30;
+                    obstacles.splice(j, 1);
+                    if (proj.type !== 'BULLET') {
+                        hitSomething = true;
+                        break;
+                    }
+                }
+            }
+
+            // 2. Cek kena Boss Shogun
+            if (!hitSomething && activeBoss && checkOverlap(proj, activeBoss, 0)) {
+                const dmg = proj.damage || (proj.type === 'BULLET' ? 3 : (proj.type === 'KUNAI_BOMB' ? 2 : 1));
+                const lbl = proj.type === 'BULLET'
+                    ? 'DIRECT HIT!'
+                    : proj.type === 'KUNAI_BOMB'
+                        ? 'EXPLOSIVE KUNAI!'
+                        : proj.type === 'PLAYER_JUTSU'
+                            ? `${proj.element} JUTSU!`
+                            : proj.type === 'DRONE_BULLET'
+                                ? 'DRONE HIT!'
+                                : 'SHADOW SLASH!';
+                activeBoss.takeDamage(dmg, lbl);
+                hitSomething = true;
+            }
+
+            // 3. Cek kena Musuh Biasa
+            if (!hitSomething) {
+                for (let k = enemies.length - 1; k >= 0; k--) {
+                    if (checkOverlap(proj, enemies[k], -2)) {
+                        killEnemy(k, proj.type === 'BULLET' ? 'HEADSHOT!' : 'LEDAKAN!');
+                        hitSomething = true;
+                        break;
+                    }
+                }
+            }
+
+            if (hitSomething || proj.x > canvas.width + 40) {
+                playerProjectiles.splice(i, 1);
+            }
+        }
+
+        // Update Item Bonus
+        for (let i = items.length - 1; i >= 0; i--) {
+            const it = items[i];
+            it.update();
+
+            const pickedByMain = checkOverlap(ninja, it, 0);
+            const pickedByClone = hasShadowClone && checkOverlap(ninja.getCloneHitbox(), it, 0);
+
+            if (pickedByMain || pickedByClone) {
+                sfx.powerup();
+                if (it.type === 'CLONE_SCROLL') {
+                    hasShadowClone = true;
+                    createExplosion(ninja.x + 42, ninja.y + 20, '#00e5ff', 15);
+                    addFloatingText('KLON BAYANGAN AKTIF!', ninja.x + 20, ninja.y - 10, '#00e5ff');
+                } else if (it.type === 'EXPLOSIVE_PACK') {
+                    explosiveKunaiCount += 2;
+                    addFloatingText('+2 KUNAI PELEDAK', ninja.x + 20, ninja.y - 10, '#ff9100');
+                } else if (it.type === 'FIREARM_CRATE') {
+                    gunAmmoCount += 3;
+                    addFloatingText('+3 PELURU SENJATA API!', ninja.x + 20, ninja.y - 10, '#e040fb');
+                } else if (it.type === 'EXTRA_LIFE') {
+                    if (lives < MAX_LIVES) {
+                        lives++;
+                        addFloatingText('+1 NYAWA', ninja.x + 20, ninja.y - 10, '#ff5252');
+                    } else {
+                        score += 50;
+                        addFloatingText('NYAWA PENUH! +50', ninja.x + 20, ninja.y - 10, '#ff5252');
+                    }
+                }
+                items.splice(i, 1);
+                continue;
+            }
+
+            if (it.x + it.width < -20) items.splice(i, 1);
+        }
+
+        // Update Karakter Musuh Biasa
+        for (let i = enemies.length - 1; i >= 0; i--) {
+            const en = enemies[i];
+            en.update();
+
+            if (ninja.slashTimer > 0 && checkOverlap(ninja.getSlashHitbox(), en, 0)) {
+                killEnemy(i, 'TEBASAN MAUT!');
+                continue;
+            }
+
+            if (hasShadowClone && checkOverlap(ninja.getCloneHitbox(), en, 4)) {
+                hasShadowClone = false;
+                invulnerableTimer = 35;
+                killEnemy(i, 'KLON MENGHANTAM!');
+                continue;
+            }
+
+            if (invulnerableTimer <= 0 && checkOverlap(ninja, en, 5)) {
+                takePlayerHit('ENEMY COLLISION! -1 HP');
+                enemies.splice(i, 1);
+                continue;
+            }
+
+            if (en.x + en.width < -40) enemies.splice(i, 1);
+        }
+
+        // Update Senjata Lemparan & Ranjau
+        for (let i = obstacles.length - 1; i >= 0; i--) {
+            const obs = obstacles[i];
+            obs.update();
+
+            // Jika senjata ditangkis balik oleh pemain, cek apakah mengenai Musuh atau Boss!
+            if (obs.deflected) {
+                if (activeBoss && checkOverlap(obs, activeBoss, 0)) {
+                    activeBoss.takeDamage(1, 'PANTULAN TANGKIS!');
+                    obstacles.splice(i, 1);
+                    continue;
+                }
+                for (let k = enemies.length - 1; k >= 0; k--) {
+                    if (checkOverlap(obs, enemies[k], 0)) {
+                        killEnemy(k, 'SENJATA MAKAN TUAN!');
+                        obstacles.splice(i, 1);
+                        break;
+                    }
+                }
+                if (!obstacles[i]) continue;
+            }
+
+            // 1. Cek Tangkisan Pedang
+            if (!obs.deflected && ninja.slashTimer > 0 && checkOverlap(ninja.getSlashHitbox(), obs, 0)) {
+                const canParry = bossLevel >= 2 && (
+                    obs.type === 'SMALL_SHURIKEN' ||
+                    (bossLevel >= 7 && obs.type === 'KUNAI')
+                );
+                if (canParry) {
+                    obs.deflected = true;
+                    obs.vy = activeBoss ? 0 : -1.2;
+                    score += 25;
+                    sfx.parry();
+                    createExplosion(obs.x, obs.y, '#00e5ff', 10);
+                    addFloatingText('TANGKIS! +25', obs.x, obs.y - 10, '#00e5ff');
+                    continue;
+                } else {
+                    addFloatingText('WAJIB HINDARI / TEMBAK!', obs.x, obs.y - 15, '#ff5252');
+                }
+            }
+
+            // 2. Cek Tabrakan dengan Klon Bayangan
+            if (!obs.deflected && hasShadowClone && checkOverlap(ninja.getCloneHitbox(), obs, 4)) {
+                hasShadowClone = false;
+                invulnerableTimer = 35;
+                sfx.hurt();
+                createExplosion(ninja.x + 42, ninja.y + 20, '#00e5ff', 25);
+                addFloatingText('KLON MENAHAN SERANGAN!', ninja.x + 20, ninja.y - 15, '#00bcd4');
+                obstacles.splice(i, 1);
+                continue;
+            }
+
+            // 3. Cek Tabrakan dengan Karakter Utama
+            if (!obs.deflected && invulnerableTimer <= 0 && checkOverlap(ninja, obs, 5)) {
+                takePlayerHit('HIT! -1 HP');
+                obstacles.splice(i, 1);
+                continue;
+            }
+
+            if (obs.x < -60 || obs.x > canvas.width + 100 || obs.y < -60) {
+                obstacles.splice(i, 1);
+            }
+        }
+    }
+
+    // Gambar Semua Entitas
+    items.forEach(it => it.draw());
+    enemies.forEach(en => en.draw());
+    if (activeBoss) activeBoss.draw();
+    obstacles.forEach(obs => obs.draw());
+
+    // Gambar Proyektil Pemain
+    playerProjectiles.forEach(proj => {
+        const px = Math.floor(proj.x);
+        const py = Math.floor(proj.y);
+        if (proj.type === 'PLAYER_JUTSU') {
+            const elementColors = { FIRE: '#ff7043', WIND: '#b6fff1', WATER: '#35b6ff', EARTH: '#c69a62', LIGHTNING: '#f4e35d' };
+            ctx.fillStyle = elementColors[proj.element] || '#ffffff';
+            ctx.beginPath();
+            ctx.ellipse(px + proj.width / 2, py + proj.height / 2, proj.width / 2, proj.height / 2, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(px + proj.width / 3, py + proj.height / 3, proj.width / 3, Math.max(3, proj.height / 3));
+        } else if (proj.type === 'DRONE_BULLET') {
+            ctx.fillStyle = '#66e4e6';
+            ctx.fillRect(px, py, proj.width, proj.height);
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(px + 4, py + 2, proj.width - 6, 3);
+        } else if (proj.type === 'SLASH_WAVE') {
+            ctx.save();
+            ctx.strokeStyle = '#66e4e6';
+            ctx.lineWidth = 4;
+            ctx.shadowColor = '#66e4e6';
+            ctx.shadowBlur = 12;
+            ctx.beginPath();
+            ctx.moveTo(px, py + proj.height);
+            ctx.quadraticCurveTo(px + proj.width / 2, py - 12, px + proj.width, py + proj.height / 2);
+            ctx.stroke();
+            ctx.restore();
+        } else if (proj.type === 'BULLET') {
+            ctx.fillStyle = '#ab47bc';
+            ctx.fillRect(px, py, 28, 12);
+            ctx.fillStyle = '#ffeb3b';
+            ctx.fillRect(px + 8, py + 2, 20, 8);
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(px + 16, py + 4, 10, 4);
+        } else {
+            ctx.fillStyle = '#212121';
+            ctx.fillRect(px, py + 2, 16, 4);
+            ctx.fillStyle = '#ff1744';
+            ctx.fillRect(px + 6, py, 8, 8);
+            ctx.fillStyle = '#ffeb3b';
+            ctx.fillRect(px + 16, py + 1, 8, 6);
+        }
+    });
+
+    ninja.draw();
+
+    // Update & Gambar Partikel
+    for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.life--;
+        ctx.fillStyle = p.color;
+        ctx.fillRect(Math.floor(p.x), Math.floor(p.y), p.size, p.size);
+        if (p.life <= 0) particles.splice(i, 1);
+    }
+
+    // Update & Gambar Teks Melayang
+    for (let i = floatingTexts.length - 1; i >= 0; i--) {
+        const ft = floatingTexts[i];
+        ft.y -= 0.8;
+        ft.life--;
+        ctx.font = 'bold 13px "Courier New", monospace';
+        ctx.fillStyle = ft.color;
+        ctx.textAlign = 'center';
+        ctx.fillText(ft.text, Math.floor(ft.x), Math.floor(ft.y));
+        if (ft.life <= 0) floatingTexts.splice(i, 1);
+    }
+
+    drawUI();
+    requestAnimationFrame(gameLoop);
+}
+
+gameLoop();
+</script>
+</body>
+</html>

@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" role="img" aria-labelledby="title description">
+  <title id="title">Pixel Ninja: The Last Seal</title>
+  <desc id="description">Pixel-art ninjas face the Shogun beneath a moonlit sky.</desc>
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#111a30"/>
+      <stop offset="1" stop-color="#394766"/>
+    </linearGradient>
+    <linearGradient id="titleGlow" x2="0" y2="1">
+      <stop stop-color="#ffe89a"/>
+      <stop offset="1" stop-color="#e5a944"/>
+    </linearGradient>
+    <pattern id="scanlines" width="4" height="6" patternUnits="userSpaceOnUse">
+      <rect width="4" height="2" fill="#050914" opacity=".12"/>
+    </pattern>
+  </defs>
+  <rect width="1280" height="720" fill="url(#sky)"/>
+  <circle cx="1020" cy="142" r="95" fill="#ffd47a" opacity=".12"/>
+  <circle cx="1020" cy="142" r="62" fill="#ffe5a0"/>
+  <path d="M0 400 180 260l125 104 190-218 205 240 180-175 170 170 230-190v270H0Z" fill="#35435e"/>
+  <path d="m0 492 200-135 160 110 175-132 205 152 140-103 170 106 230-152v212H0Z" fill="#242f47"/>
+  <path d="M0 565h1280v155H0z" fill="#182634"/>
+  <path d="M0 569h1280v9H0z" fill="#d0b779"/>
+  <g opacity=".65" fill="#ffc857">
+    <rect x="70" y="185" width="7" height="7"/><rect x="282" y="120" width="5" height="5"/>
+    <rect x="442" y="205" width="6" height="6"/><rect x="770" y="115" width="6" height="6"/>
+    <rect x="1150" y="300" width="5" height="5"/><rect x="930" y="205" width="4" height="4"/>
+  </g>
+  <g transform="translate(255 390)">
+    <path fill="#202a3b" d="M28 0h60v34H28zM19 29h77v71H19zM25 94h22v72H25zM66 94h22v72H66z"/>
+    <path fill="#bc3038" d="M18 22h84v10H18zM-24 15h46v10h-46zM-45 8h30v10h-30z"/>
+    <path fill="#f3d9ac" d="M66 44h19v10H66z"/><path fill="#171c2b" d="M79 45h7v7h-7z"/>
+    <path fill="#f1c96d" d="M19 160h34v10H19zM61 160h34v10H61z"/>
+    <path fill="#66e4e6" d="M102 32h8v104h-8zM110 32h12v8h-12zM110 128h12v8h-12z"/>
+  </g>
+  <g transform="translate(870 350)">
+    <path fill="#171d2d" d="M31 0h100v47H31zM22 39h118v105H22zM34 140h29v85H34zM101 140h29v85h-29z"/>
+    <path fill="#e1ae46" d="M10 8h18V-22h15V8h70v-30h15V8h18v13H10z"/>
+    <path fill="#a52439" d="M12 47h138v93H12z"/><path fill="#ffc857" d="M27 120h110v12H27z"/>
+    <path fill="#ff5068" d="M48 62h16v16H48zM100 62h16v16h-16z"/>
+    <path fill="#80203a" d="M-18 72h28v18h-28zM151 72h28v18h-28z"/>
+  </g>
+  <g fill="#f5d477" opacity=".9">
+    <path d="M690 460h42v8h-42zM706 444h10v40h-10z"/>
+    <path d="M754 423h32v7h-32zM768 409h7v36h-7z"/>
+  </g>
+  <rect width="1280" height="720" fill="url(#scanlines)"/>
+  <path d="M0 0h1280v720H0z" fill="none" stroke="#f4d685" stroke-opacity=".42" stroke-width="8"/>
+  <g font-family="monospace" text-anchor="middle" font-weight="800">
+    <text x="640" y="118" fill="#66e4e6" font-size="24" letter-spacing="12">A PIXEL-ART NINJA ADVENTURE</text>
+    <text x="640" y="205" fill="#101522" stroke="#101522" stroke-width="16" font-size="70" letter-spacing="8">PIXEL NINJA</text>
+    <text x="640" y="205" fill="url(#titleGlow)" font-size="70" letter-spacing="8">PIXEL NINJA</text>
+    <text x="640" y="256" fill="#fff5d8" font-size="27" letter-spacing="11">THE LAST SEAL</text>
+    <text x="640" y="665" fill="#fff5d8" font-size="19" letter-spacing="5">CLICK TO ENTER THE SHADOWS</text>
+  </g>
+</svg>
