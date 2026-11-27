@@ -2,11 +2,15 @@ import assert from 'node:assert/strict';
 import { access, readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { createProjectFilter } from '../src/project-search.js';
+import { localizeProject, siteContent } from '../src/data/site-content.js';
 
 const projects = JSON.parse(await readFile('src/data/projects.json', 'utf8'));
 const brands = JSON.parse(await readFile('src/data/brands.json', 'utf8'));
 const showcases = JSON.parse(await readFile('src/data/showcases.json', 'utf8'));
 const app = await readFile('src/app.jsx', 'utf8');
+const index = await readFile('index.html', 'utf8');
+const styles = await readFile('src/styles.css', 'utf8');
+const customDomain = (await readFile('CNAME', 'utf8')).trim();
 const game = await readFile('game.html', 'utf8');
 const filterProjects = createProjectFilter(projects);
 const levelRulesBlock = game.match(/const levelRules = \{([\s\S]*?)\n\};/)?.[1];
@@ -16,7 +20,7 @@ const levelSpeeds = Object.fromEntries(
     .map(([, level, speed]) => [level, Number(speed)]),
 );
 
-assert.equal(projects.length, 11, 'The portfolio must retain all 11 case studies.');
+assert.equal(projects.length, 14, 'The portfolio must retain all 14 case studies.');
 assert(projects.every((project) =>
   project.title && project.category && project.description && project.image && project.alt &&
   project.features.length && project.links.length &&
@@ -29,10 +33,59 @@ assert(
 );
 assert(!projects.some(({ title }) => title.includes('Pixel Ninja')), 'The game must have its own section, not a project card.');
 assert(brands.length >= 5, 'The brand rail needs at least 5 entries.');
-assert.equal(showcases.length, 6, 'The selected-work section must contain all 6 supplied previews.');
 assert(showcases.every(({ title, alt, image }) => title && alt && image));
-await Promise.all(
-  showcases.map(({ image }) => access(resolve(image.replace(/^\.\//, '')))),
+const websiteProjects = projects.filter(({ links }) =>
+  links.some(({ url }) => !url.startsWith('https://github.com/')),
+);
+assert.deepEqual(
+  websiteProjects.map(({ title }) => title),
+  [
+    'Laundry QU — Portal Pelanggan',
+    'Yayasan Markaz Yatim Duafa Qurani',
+    'Canon-iPad Booth',
+    'Laundry QU POS & Alur Operasional',
+    'Portal Informasi Yayasan & Madrasah ABM',
+    'MarkazYatim.my.id',
+    'Photoboothku POS & Booking',
+    'Photoboothku StudioPro Cetak Foto',
+  ],
+  'All public website projects must remain available.',
+);
+const excludedProjectTitles = [
+  'Sistem Informasi Manajemen Markaz Yatim',
+  'Wawancellcomp Enterprise POS & Inventory',
+  'Portal Operasional & Evaluasi Lintas Divisi',
+  'RESTful API Gateway & Authentication Service',
+  'Sistem Akademik & Arsip Digital',
+  'Dashboard Monitoring Program & KPI',
+];
+const featuredProjectTitles = [
+  'Laundry QU — Portal Pelanggan',
+  'Canon-iPad Booth',
+  'Laundry QU POS & Alur Operasional',
+];
+const displayedProjects = projects.filter(({ title }) =>
+  !excludedProjectTitles.includes(title),
+);
+assert.equal(displayedProjects.length, 8, 'The portfolio must display 8 retained projects.');
+assert.equal(
+  displayedProjects.filter(({ title }) => !featuredProjectTitles.includes(title)).length,
+  5,
+  'The project archive must show the five additional websites.',
+);
+const archiveProjects = displayedProjects.filter(({ title }) =>
+  !featuredProjectTitles.includes(title),
+);
+assert.deepEqual(
+  new Set(archiveProjects.flatMap(({ links }) => links.map(({ url }) => url))),
+  new Set([
+    'https://wansulistiawan.github.io/markaz/',
+    'https://sisfoabm.github.io/',
+    'https://markazyatim.my.id/',
+    'https://photoboothku.github.io/pos.html',
+    'https://photoboothku.github.io/cetakfoto.html',
+  ]),
+  'The archive must contain the requested additional website URLs.',
 );
 const projectImages = projects.map(({ image }) => image);
 assert(projectImages.every((image) => image.endsWith('.webp')), 'Project screenshots must use WebP.');
@@ -40,7 +93,7 @@ await Promise.all(
   projectImages.map((image) => access(resolve(image.replace(/^\.\//, '')))),
 );
 const projectLinks = projects.flatMap(({ links }) => links.map(({ url }) => url));
-assert.equal(projectLinks.length, 12, 'All project links must remain available.');
+assert.equal(projectLinks.length, 14, 'All project links must remain available.');
 assert.deepEqual(
   new Set(projectLinks),
   new Set([
@@ -50,18 +103,105 @@ assert.deepEqual(
     'https://photoboothku.github.io/',
     'https://laundryqu.github.io/pos.html',
     'https://sisfoabm.github.io/',
-    'https://mtsabm.github.io/',
+    'https://markazyatim.my.id/',
+    'https://photoboothku.github.io/pos.html',
+    'https://photoboothku.github.io/cetakfoto.html',
   ]),
 );
 await access(resolve('Asset/img/sulistiawan.webp'));
 await access(resolve('Asset/documents/Sulistiawan-CV.pdf'));
 await access(resolve('game.html'));
 await access(resolve('Asset/img/projects/pixel-ninja.webp'));
+assert.equal(customDomain, 'sulistiawan.web.id');
+assert.match(index, /<html lang="en">/);
+assert.match(index, /<link rel="canonical" href="https:\/\/sulistiawan\.web\.id\/"/);
+assert.match(index, /Sulistiawan, S\.Kom\./);
+assert.doesNotMatch(index, /B\.Comp\.Sc\./);
+assert.deepEqual(siteContent.en.nav, {
+  work: 'Work',
+  game: 'Game',
+  about: 'About',
+  journey: 'Journey',
+  contact: 'Contact',
+});
+assert(siteContent.en.skills.includes('Virtual Assistant (VA)'));
+assert(siteContent.id.skills.includes('Virtual Assistant (VA)'));
+assert.match(siteContent.en.heroIntro, /Sulistiawan, S\.Kom\./);
+assert.equal(siteContent.en.degree, 'S.Kom. · Bachelor of Computer Systems (S.Kom.)');
+assert.doesNotMatch(JSON.stringify(siteContent.en), /B\.Comp\.Sc\.|three employees/i);
+assert.doesNotMatch(JSON.stringify(siteContent.id), /tiga orang karyawan/i);
+assert.equal(siteContent.en.experience.length, 6);
+assert.equal(siteContent.id.experience.length, 6);
+assert.deepEqual(
+  siteContent.en.experience.map(({ date, title, workMode }) => `${date} ${title} ${workMode}`),
+  [
+    '2024—2026 General Manager Hybrid',
+    '2019—2024 IT Division Manager Part-time · hybrid (on-site and remote)',
+    '2011—2019 IT Division Staff Full-time',
+    '2024—2026 Head of Children’s Home (equivalent to GM) Hybrid',
+    '2023—2024 Operations Manager Full-time',
+    '2020—2023 Head of Caregivers Full-time',
+  ],
+);
+assert.deepEqual(
+  siteContent.id.experience.map(({ date, title, workMode }) => `${date} ${title} ${workMode}`),
+  [
+    '2024—2026 General Manager Hybrid',
+    '2019—2024 Manajer Divisi IT Paruh waktu · hybrid (on-site dan remote)',
+    '2011—2019 Staf Divisi IT Penuh waktu',
+    '2024—2026 Kepala Rumah Anak Yatim (setara GM) Hybrid',
+    '2023—2024 Manajer Operasional Penuh waktu',
+    '2020—2023 Kepala Pengasuh Penuh waktu',
+  ],
+);
+assert.equal(
+  localizeProject(projects.find(({ title }) => title === 'Canon-iPad Booth'), 'en').title,
+  'Canon-iPad Booth — Photobooth Website',
+);
+assert.equal(
+  localizeProject(projects.find(({ title }) => title === 'Canon-iPad Booth'), 'id').title,
+  'Canon-iPad Booth',
+);
+assert.equal(
+  localizeProject(projects.find(({ title }) => title === 'Photoboothku POS & Booking'), 'en').title,
+  'Photoboothku POS & Booking',
+);
+assert.equal(
+  localizeProject(projects.find(({ title }) => title === 'Photoboothku StudioPro Cetak Foto'), 'en').title,
+  'Photoboothku StudioPro Photo & Print',
+);
 assert.match(app, /className=\{`game-section section-wrap\$\{gameFocused/);
 assert.match(app, /<iframe[\s\S]*?src="\.\/game\.html\?embed=portfolio"/);
-assert.match(app, /title="Pixel Ninja: Segel Terakhir — game aksi yang dapat dimainkan"/);
-assert.match(app, /WebsiteBuildDemo motionEnabled=\{motionEnabled\}/);
-assert.match(app, /<h1>Website yang tumbuh bersama bisnis Anda\.<\/h1>/);
+assert.match(app, /title=\{text\.gameTitle\}/);
+assert.match(app, /className="game-cover-launch"[\s\S]*?setGameStarted\(true\)/);
+assert.match(app, /\{gameStarted && <p className="game-controls">/);
+assert.match(app, /WebsiteBuildDemo motionEnabled=\{motionEnabled\} text=\{text\}/);
+assert.match(app, /function createFullStackCodeSamples\(text\)/);
+assert.match(app, /file: 'OrdersDashboard\.jsx'/);
+assert.match(app, /file: 'orders\.route\.js'/);
+assert.match(app, /file: 'schema\.sql'/);
+assert.match(app, /className="build-stack-flow"/);
+assert.match(app, /role="tablist" aria-label=\{text\.codeSamples\}/);
+assert.match(app, /const excludedProjectTitles = \[[\s\S]*?Sistem Informasi Manajemen Markaz Yatim[\s\S]*?Wawancellcomp Enterprise POS & Inventory[\s\S]*?Portal Operasional & Evaluasi Lintas Divisi[\s\S]*?RESTful API Gateway & Authentication Service[\s\S]*?Sistem Akademik & Arsip Digital[\s\S]*?Dashboard Monitoring Program & KPI[\s\S]*?\];/);
+assert.match(app, /const portfolioProjects = projects\.filter\(\(\{ title \}\) =>\s*!excludedProjectTitles\.includes\(title\),?\s*\);/);
+assert.match(app, /const \[previewShare, setPreviewShare\] = useState\(50\)/);
+assert.match(app, /role="separator"[\s\S]*?aria-valuenow=\{previewShare\}[\s\S]*?onPointerMove=/);
+assert.match(app, /aria-label=\{text\.resizePanels\}/);
+assert.match(app, /aria-orientation="vertical"/);
+assert.match(app, /resizeFromPointer\(event\.clientX\)/);
+assert.match(app, /event\.key === 'ArrowLeft'[\s\S]*?event\.key === 'ArrowRight'/);
+assert.match(app, /\['15\+', '06', '10\+'\]/);
+assert.match(app, /className="milestone-timeline"[\s\S]*?text\.milestones[\s\S]*?className="milestone-list"/);
+assert.match(app, /featuredProjectTitles = \[[\s\S]*?Laundry QU — Portal Pelanggan[\s\S]*?Canon-iPad Booth[\s\S]*?Laundry QU POS & Alur Operasional/);
+assert.match(app, /siteContent\[language\]/);
+assert.match(app, /sulistiawan-language/);
+assert.match(app, /https:\/\/www\.instagram\.com\/wansulistiawan\//);
+assert.match(styles, /\.milestone-timeline-item::after/);
+assert.match(styles, /\.website-build-demo \{ position: relative; display: grid;[\s\S]*?grid-template-columns: minmax\(0, var\(--preview-share\)\) 42px minmax\(0, var\(--code-share\)\)/);
+assert.match(styles, /\.website-build-preview \{ overflow: auto/);
+assert.match(styles, /\.build-drag-handle \{ position: relative;[\s\S]*?cursor: ew-resize/);
+assert.match(styles, /\.build-stack-flow \{ display: flex/);
+assert.match(styles, /\.build-dashboard-lower \{ display: grid/);
 assert.match(app, /setGameFocused\(\(focused\) => !focused\)/);
 assert.match(app, /game-focus-backdrop/);
 assert.match(game, /id="btnJump"/);
@@ -134,8 +274,6 @@ assert.match(game, /this\.jumpRequested/);
 assert.match(app, /event\.source !== gameFrameRef\.current\?\.contentWindow/);
 assert.match(app, /pixel-ninja:focus/);
 assert.match(app, /pixel-ninja:exit-focus/);
-assert.match(app, /ProjectShowcaseGallery items=\{showcases\.slice\(0, 3\)\} startIndex=\{0\}/);
-assert.match(app, /ProjectShowcaseGallery items=\{showcases\.slice\(3\)\} startIndex=\{3\}/);
 assert.deepEqual(filterProjects('Semua', ''), projects, 'An empty search must return every project.');
 assert.equal(
   filterProjects('Layanan Digital', ' SIMULASI HARGA ').length,

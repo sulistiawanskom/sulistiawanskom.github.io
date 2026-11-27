@@ -179,18 +179,68 @@
     "title": "Portal Informasi Yayasan & Madrasah ABM",
     "category": "Sistem Informasi",
     "role": "System Analyst & Full Stack Developer",
-    "description": "Portal internal untuk kebutuhan administrasi yayasan dan madrasah, tersedia pada dua alamat publik dengan akses masuk.",
+    "description": "Portal internal untuk kebutuhan administrasi yayasan dan madrasah, tersedia pada alamat publik dengan akses masuk.",
     "image": "./Asset/img/projects/portal-abm.webp",
     "alt": "Dua halaman masuk portal SISFO ABM dan MTS ABM",
     "features": ["Akses berbasis akun", "Data lembaga & pegawai", "Jadwal dan kalender", "Administrasi dan laporan"],
     "links": [
-      { "label": "PORTAL SISFO ABM", "url": "https://sisfoabm.github.io/" },
-      { "label": "PORTAL MTS ABM", "url": "https://mtsabm.github.io/" }
+      { "label": "PORTAL SISFO ABM", "url": "https://sisfoabm.github.io/" }
     ],
     "caseStudy": {
       "challenge": "Administrasi yayasan dan madrasah memerlukan satu portal terstruktur untuk mengakses data dan kegiatan lembaga.",
       "approach": "Portal menerapkan autentikasi sebelum menampilkan modul administrasi seperti data pegawai, jadwal, keuangan, kalender, dan tugas.",
-      "outcome": "Kedua alamat menampilkan halaman masuk yang serupa. Dashboard hanya dapat diverifikasi setelah autentikasi, sehingga studi kasus ini tidak mengklaim hasil dari area terbatas."
+      "outcome": "Alamat publik menampilkan halaman masuk. Dashboard hanya dapat diverifikasi setelah autentikasi, sehingga studi kasus ini tidak mengklaim hasil dari area terbatas."
+    }
+  },
+  {
+    "title": "MarkazYatim.my.id",
+    "category": "Sistem Informasi",
+    "role": "Pengembang Sistem Informasi",
+    "description": "Alamat publik Yayasan Markaz Yatim Duafa Qurani untuk informasi program, kegiatan, pendidikan, dan donasi.",
+    "image": "./Asset/img/projects/markaz-yatim.webp",
+    "alt": "Pratinjau situs Yayasan Markaz Yatim Duafa Qurani",
+    "features": ["Informasi program & kegiatan", "Berita dan pengumuman", "Informasi donasi", "Layanan yayasan"],
+    "links": [
+      { "label": "BUKA MARKAZYATIM.MY.ID", "url": "https://markazyatim.my.id/" }
+    ],
+    "caseStudy": {
+      "challenge": "Informasi yayasan, program pendidikan, kegiatan sosial, dan cara berdonasi perlu mudah ditemukan oleh keluarga, relawan, serta masyarakat.",
+      "approach": "Menyediakan alamat publik untuk mengakses informasi dan program Yayasan Markaz Yatim Duafa Qurani.",
+      "outcome": "Portofolio menampilkan pratinjau situs dan tautan ke alamat publik yang diberikan."
+    }
+  },
+  {
+    "title": "Photoboothku POS & Booking",
+    "category": "Operasional",
+    "role": "Full Stack Developer",
+    "description": "Dasbor kasir Photoboothku untuk melihat transaksi, antrean booking, produk dan jasa, serta keranjang aktif.",
+    "image": "./Asset/img/projects/photoboothku.webp",
+    "alt": "Beranda Photoboothku sebagai identitas visual untuk portal POS dan booking",
+    "features": ["Antrean booking", "Produk & jasa", "Keranjang aktif", "Ringkasan transaksi"],
+    "links": [
+      { "label": "BUKA PHOTOBOOTHKU POS", "url": "https://photoboothku.github.io/pos.html" }
+    ],
+    "caseStudy": {
+      "challenge": "Alur booking dan transaksi Photoboothku perlu ditinjau dari satu antarmuka kasir.",
+      "approach": "Dasbor menyatukan antrean booking, daftar produk dan jasa, keranjang, serta ringkasan transaksi.",
+      "outcome": "Halaman POS publik menampilkan struktur dasbor kasir dan booking."
+    }
+  },
+  {
+    "title": "Photoboothku StudioPro Cetak Foto",
+    "category": "Kreatif",
+    "role": "Full Stack Developer",
+    "description": "Studio foto berbasis web untuk mengimpor, mengedit, dan menyusun foto ke lembar cetak.",
+    "image": "./Asset/img/projects/photoboothku.webp",
+    "alt": "Beranda Photoboothku sebagai identitas visual untuk StudioPro Cetak Foto",
+    "features": ["Impor dan edit foto", "Pengaturan warna dan crop", "Penyusunan multi-halaman", "Ekspor dan cetak"],
+    "links": [
+      { "label": "BUKA STUDIOPRO CETAK FOTO", "url": "https://photoboothku.github.io/cetakfoto.html" }
+    ],
+    "caseStudy": {
+      "challenge": "Pengguna memerlukan alur untuk menyiapkan, mengedit, dan mencetak beberapa foto dari satu workspace.",
+      "approach": "Studio menyediakan panel edit foto dan Print Studio dengan pengaturan lembar serta tata letak multi-halaman.",
+      "outcome": "Halaman publik menyediakan antarmuka edit dan persiapan cetak foto."
     }
   }
 ]

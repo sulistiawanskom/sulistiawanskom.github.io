@@ -12,6 +12,7 @@ import {
 import {
   ArrowDown,
   ArrowDownRight,
+  ArrowLeft,
   ArrowRight,
   ArrowUpRight,
   Check,
@@ -19,6 +20,7 @@ import {
   Github,
   Gamepad2,
   Globe,
+  Instagram,
   Linkedin,
   Mail,
   MapPin,
@@ -34,78 +36,87 @@ import {
 } from 'lucide-react';
 import projects from './data/projects.json';
 import brands from './data/brands.json';
-import showcases from './data/showcases.json';
+import { localizeProject, siteContent } from './data/site-content.js';
 import { createProjectFilter } from './project-search.js';
 import './styles.css';
 
 const ease = [0.22, 1, 0.36, 1];
-const filterProjects = createProjectFilter(projects);
-const categories = [
-  'Semua',
-  'Full Stack',
-  'Web App',
-  'Backend & API',
-  'Frontend UI',
-  'Layanan Digital',
-  'Sistem Informasi',
-  'Kreatif',
-  'Operasional',
+const featuredProjectTitles = [
+  'Laundry QU — Portal Pelanggan',
+  'Canon-iPad Booth',
+  'Laundry QU POS & Alur Operasional',
 ];
-
-const websiteMarkup = [
-  '<main class="landing-page">',
-  '  <header class="site-header">Wawancellcomp</header>',
-  '  <section class="hero">',
-  '    <p class="eyebrow">JASA DIGITAL TERPERCAYA</p>',
-  '    <h1>Website yang tumbuh bersama bisnis Anda.</h1>',
-  '    <p>Solusi digital untuk layanan dan operasional.</p>',
-  '    <a class="button">Mulai konsultasi</a>',
-  '  </section>',
-  '  <section class="services">',
-  '    <article>Website sekolah</article>',
-  '    <article>Sistem informasi</article>',
-  '  </section>',
-  '</main>',
-].join('\n');
-
-const experience = [
-  {
-    date: '6 TAHUN · SEKARANG',
-    title: 'Kepala Rumah Anak Yatim & Manajer Operasional',
-    company: 'Yayasan Markaz Yatim Duafa Qurani',
-    description:
-      'Memimpin beberapa divisi, menjaga operasional harian tetap terarah, membina tim, dan mendorong digitalisasi administrasi serta pelaporan lembaga.',
-    number: '01',
-  },
-  {
-    date: '2012 — 2026',
-    title: 'Founder & Full Stack Developer',
-    company: 'Wawancellcomp',
-    description:
-      'Mendirikan dan mengelola usaha teknologi selama 14 tahun. Membangun aplikasi web dan sistem informasi sambil memimpin operasional bisnis dari hulu ke hilir.',
-    number: '02',
-  },
+const excludedProjectTitles = [
+  'Sistem Informasi Manajemen Markaz Yatim',
+  'Wawancellcomp Enterprise POS & Inventory',
+  'Portal Operasional & Evaluasi Lintas Divisi',
+  'RESTful API Gateway & Authentication Service',
+  'Sistem Akademik & Arsip Digital',
+  'Dashboard Monitoring Program & KPI',
 ];
+const portfolioProjects = projects.filter(({ title }) =>
+  !excludedProjectTitles.includes(title),
+);
 
-const skills = [
-  'React & JavaScript',
-  'HTML5 & CSS3',
-  'Node.js',
-  'PHP & Laravel',
-  'RESTful API',
-  'MySQL & PostgreSQL',
-  'System Analysis',
-  'Manajemen Operasional',
-  'Kepemimpinan Lintas Divisi',
-];
-
-const milestones = [
-  { year: '2026', title: 'Sarjana Sistem Komputer', place: 'Universitas Royal' },
-  { year: '2026', title: '10+ proyek web & sistem', place: 'Full Stack Web Development' },
-  { year: '2020—2026', title: 'Kepemimpinan lintas divisi', place: 'Markaz Yatim Duafa Qurani' },
-  { year: '2012—2026', title: 'Founder & praktisi teknologi', place: 'Wawancellcomp' },
-  { year: '2012', title: 'Ahli Madya Teknik Komputer', place: 'AMIK Royal Kisaran' },
-];
+function createFullStackCodeSamples(text) {
+  return [
+    {
+      id: 'react',
+      tab: text.reactTab,
+      file: 'OrdersDashboard.jsx',
+      layer: text.frontendLayer,
+      code: [
+        "import { useOrders } from './orders';",
+        "import { DashboardShell } from './layout';",
+        '',
+        'export function OrdersDashboard() {',
+        '  const { data, isLoading } = useOrders();',
+        '',
+        '  return (',
+        '    <DashboardShell>',
+        '      <OrderMetrics summary={data?.summary} />',
+        '      <OrderTable rows={data?.orders} loading={isLoading} />',
+        '    </DashboardShell>',
+        '  );',
+        '}',
+      ].join('\n'),
+    },
+    {
+      id: 'api',
+      tab: text.apiTab,
+      file: 'orders.route.js',
+      layer: text.backendLayer,
+      code: [
+        "router.get('/orders', requireAuth, async (req, res, next) => {",
+        '  try {',
+        '    const orders = await orderService.list(req.user.id);',
+        '    res.json({ data: orders });',
+        '  } catch (error) {',
+        '    next(error);',
+        '  }',
+        '});',
+      ].join('\n'),
+    },
+    {
+      id: 'database',
+      tab: text.databaseTab,
+      file: 'schema.sql',
+      layer: text.dataLayer,
+      code: [
+        'CREATE TABLE orders (',
+        '  id BIGINT PRIMARY KEY AUTO_INCREMENT,',
+        '  customer_id BIGINT NOT NULL,',
+        '  status VARCHAR(24) NOT NULL,',
+        '  total DECIMAL(12, 2) NOT NULL,',
+        '  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP',
+        ');',
+        '',
+        'CREATE INDEX idx_orders_status_created',
+        '  ON orders (status, created_at);',
+      ].join('\n'),
+    },
+  ];
+}
 
 function Reveal({ children, className = '', delay = 0, as = 'div', enabled = true }) {
   const Component = motion[as];
@@ -134,20 +145,20 @@ function SectionHeading({ index, eyebrow, children, note }) {
   );
 }
 
-function ProfilePortrait() {
+function ProfilePortrait({ text }) {
   return (
     <div className="portrait-art">
       <div className="portrait-halo" />
       <img
         src="./Asset/img/sulistiawan.webp"
-        alt="Sulistiawan mengenakan pakaian bernuansa krem"
+        alt={text.aria.portrait}
       />
       <span className="portrait-caption"><span /> SULISTIAWAN · KAB. ASAHAN</span>
     </div>
   );
 }
 
-function ProjectCard({ project, index, onOpen, featured = false }) {
+function ProjectCard({ project, index, onOpen, text, featured = false }) {
   return (
     <motion.article
       className={`project-card${featured ? ' project-featured' : ''}`}
@@ -157,7 +168,7 @@ function ProjectCard({ project, index, onOpen, featured = false }) {
       exit={{ opacity: 0, y: 12 }}
       transition={{ duration: 0.35, delay: Math.min(index % 4, 3) * 0.04, ease }}
     >
-      <button className="project-card-button" onClick={() => onOpen(project)} aria-label={`Lihat detail ${project.title}`}>
+      <button className="project-card-button" onClick={() => onOpen(project)} aria-label={text.viewProject(project.title)}>
         <div className="project-art">
           <img className="project-preview-image" src={project.image} alt="" loading="lazy" decoding="async" />
           <span className="project-index">{String(index + 1).padStart(2, '0')}</span>
@@ -168,51 +179,54 @@ function ProjectCard({ project, index, onOpen, featured = false }) {
         <p>{project.description}</p>
         <div className="project-footer">
           <span>{project.features.slice(0, 2).join(' · ')}</span>
-          <span className="text-link">STUDI KASUS <ArrowUpRight size={13} /></span>
+          <span className="text-link">{text.caseStudy} <ArrowUpRight size={13} /></span>
         </div>
       </button>
     </motion.article>
   );
 }
 
-function ProjectShowcaseGallery({ items, startIndex }) {
-  return (
-    <div className="showcase-gallery">
-      <div className="showcase-grid">
-        {items.map((showcase, index) => (
-          <figure className="showcase-card" key={showcase.image}>
-            <div className="showcase-image">
-              <img src={showcase.image} alt={showcase.alt} loading="lazy" decoding="async" />
-            </div>
-            <figcaption>
-              <span>{String(startIndex + index + 1).padStart(2, '0')}</span>
-              <strong>{showcase.title}</strong>
-            </figcaption>
-          </figure>
-        ))}
-      </div>
-    </div>
-  );
-}
-
-function WebsiteBuildDemo({ motionEnabled }) {
+function WebsiteBuildDemo({ motionEnabled, text }) {
   const [characterCount, setCharacterCount] = useState(0);
   const [run, setRun] = useState(0);
-  const codeLines = websiteMarkup.split('\n');
-  const visibleCode = websiteMarkup.slice(0, characterCount);
-  const completedLines = visibleCode.split('\n').length - 1;
-  const hasContent = (line) => !motionEnabled || completedLines > line;
+  const [activeFileId, setActiveFileId] = useState('react');
+  const [previewShare, setPreviewShare] = useState(50);
+  const demoRef = useRef(null);
+  const isResizing = useRef(false);
+  const codeSamples = createFullStackCodeSamples(text);
+  const activeBuildFile = codeSamples.find(({ id }) => id === activeFileId) || codeSamples[0];
+  const codeLines = activeBuildFile.code.split('\n');
+  const resizeFromPointer = (clientX) => {
+    const bounds = demoRef.current?.getBoundingClientRect();
+    if (!bounds) return;
+
+    const separatorWidth = 42;
+    const usableWidth = bounds.width - separatorWidth;
+    const nextShare = ((clientX - bounds.left - separatorWidth / 2) / usableWidth) * 100;
+    setPreviewShare(Math.min(70, Math.max(30, Math.round(nextShare))));
+  };
+  const handleResizeKeyDown = (event) => {
+    let adjustment = 0;
+    if (event.key === 'ArrowLeft') adjustment = -2;
+    else if (event.key === 'ArrowRight') adjustment = 2;
+    else if (event.key === 'Home') adjustment = 30 - previewShare;
+    else if (event.key === 'End') adjustment = 70 - previewShare;
+    else return;
+
+    event.preventDefault();
+    setPreviewShare((share) => Math.min(70, Math.max(30, share + adjustment)));
+  };
 
   useEffect(() => {
     if (!motionEnabled) {
-      setCharacterCount(websiteMarkup.length);
+      setCharacterCount(activeBuildFile.code.length);
       return undefined;
     }
 
     let index = 0;
     let timeoutId;
     const typeNextCharacter = () => {
-      if (index >= websiteMarkup.length) {
+      if (index >= activeBuildFile.code.length) {
         index = 0;
         setCharacterCount(0);
         timeoutId = window.setTimeout(typeNextCharacter, 650);
@@ -223,50 +237,164 @@ function WebsiteBuildDemo({ motionEnabled }) {
       setCharacterCount(index);
       timeoutId = window.setTimeout(
         typeNextCharacter,
-        index === websiteMarkup.length ? 1400 : 24,
+        index === activeBuildFile.code.length ? 1400 : 24,
       );
     };
 
     timeoutId = window.setTimeout(typeNextCharacter, 450);
     return () => window.clearTimeout(timeoutId);
-  }, [motionEnabled, run]);
+  }, [activeBuildFile.code, motionEnabled, run]);
 
   return (
-    <div className="website-build-demo">
-      <div className="website-build-preview" aria-label="Pratinjau halaman yang sedang dibangun">
-        <div className="build-preview-label"><span>HASIL HALAMAN</span><i>LIVE PREVIEW</i></div>
-        <div className="build-browser">
-          <div className="build-browser-bar"><span /><span /><span /><div>preview.website</div></div>
-          <div className="build-site">
-            {hasContent(1) && <header className="build-site-header"><span>W.</span><strong>Wawancellcomp</strong><i>Solusi Digital</i></header>}
-            <section className="build-site-hero">
-              {hasContent(3) && <p className="build-site-eyebrow">JASA DIGITAL TERPERCAYA</p>}
-              {hasContent(4) && <h3>Website yang tumbuh bersama <em>bisnis Anda.</em></h3>}
-              {hasContent(5) && <p>Solusi digital untuk layanan dan operasional.</p>}
-              {hasContent(6) && <span className="build-site-button">Mulai konsultasi <ArrowUpRight size={12} /></span>}
-            </section>
-            {hasContent(7) && (
-              <section className="build-service-grid" aria-label="Layanan website">
-                {hasContent(8) && <article><span>01</span><strong>Website sekolah</strong><i>↗</i></article>}
-                {hasContent(9) && <article><span>02</span><strong>Sistem informasi</strong><i>↗</i></article>}
-              </section>
-            )}
+    <div
+      ref={demoRef}
+      className="website-build-demo"
+      style={{
+        '--preview-share': `${previewShare}fr`,
+        '--code-share': `${100 - previewShare}fr`,
+      }}
+    >
+      <div id="build-preview" className="website-build-preview" aria-label={text.preview}>
+        <div className="build-preview-label">
+          <span>{text.preview}</span>
+          <div className="build-preview-badges">
+            <span>{text.sampleData}</span>
+            <i>{text.livePreview}</i>
           </div>
         </div>
-        <p className="build-preview-caption">Elemen visual muncul seiring markup HTML ditulis.</p>
+        <div className="build-browser">
+          <div className="build-browser-bar"><span /><span /><span /><div>{text.previewAddress}</div></div>
+          <div className="build-dashboard">
+            <aside className="build-dashboard-sidebar">
+              <div className="build-dashboard-brand"><span>W.</span><strong>Wawancellcomp</strong></div>
+              <p className="build-dashboard-label">{text.buildBrand}</p>
+              <nav className="build-dashboard-nav" aria-label={text.dashboardNavigation}>
+                {text.dashboardNavigationItems.map((item, index) => (
+                  <span className={index === 0 ? 'active' : ''} key={item}>
+                    <i>{String(index + 1).padStart(2, '0')}</i>{item}
+                  </span>
+                ))}
+              </nav>
+              <div className="build-sidebar-status">
+                <i />
+                <span><strong>{text.apiOnline}</strong><small>Node.js · REST</small></span>
+              </div>
+            </aside>
+            <div className="build-dashboard-main">
+              <header className="build-dashboard-heading">
+                <div>
+                  <p>{text.buildEyebrow}</p>
+                  <h3>{text.buildTitle}</h3>
+                  <span>{text.buildSummary}</span>
+                </div>
+                <div className="build-dashboard-user"><span>SW</span><i>{text.workspace}</i></div>
+              </header>
+              <div className="build-stack-flow" aria-label={text.stackFlow}>
+                <div><i>01</i><strong>React</strong><small>{text.frontendLayer}</small></div>
+                <ArrowRight size={14} />
+                <div><i>02</i><strong>Node.js</strong><small>{text.backendLayer}</small></div>
+                <ArrowRight size={14} />
+                <div><i>03</i><strong>MySQL</strong><small>{text.dataLayer}</small></div>
+              </div>
+              <div className="build-metric-grid">
+                {text.buildMetrics.map((metric) => (
+                  <article className="build-metric-card" key={metric.label}>
+                    <span>{metric.label}</span>
+                    <strong>{metric.value}</strong>
+                    <small>{metric.detail}</small>
+                    <i className="build-metric-spark" aria-hidden="true"><b /><b /><b /><b /><b /></i>
+                  </article>
+                ))}
+              </div>
+              <div className="build-dashboard-lower">
+                <section className="build-orders-panel">
+                  <header><div><h4>{text.recentOrders}</h4><p>{text.ordersFromApi}</p></div><span>GET /api/orders</span></header>
+                  <div className="build-orders-table-wrap">
+                    <table className="build-orders-table">
+                      <thead><tr><th>{text.orderColumn}</th><th>{text.customerColumn}</th><th>{text.statusColumn}</th><th>{text.totalColumn}</th></tr></thead>
+                      <tbody>
+                        {text.buildOrders.map((order) => (
+                          <tr key={order.id}>
+                            <td><strong>{order.id}</strong></td>
+                            <td><span>{order.customer}</span><small>{order.service}</small></td>
+                            <td><i className={`build-order-status ${order.statusClass}`}>{order.status}</i></td>
+                            <td>{order.total}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </section>
+                <aside className="build-health-panel">
+                  <h4>{text.systemHealth}</h4>
+                  <p>{text.servicesAndAccess}</p>
+                  <div><i /><span><strong>REST API</strong><small>Node.js · /api/orders</small></span><b>200</b></div>
+                  <div><i /><span><strong>MySQL</strong><small>{text.databaseConnection}</small></span><b>OK</b></div>
+                  <footer><span>{text.authLayer}</span><strong>JWT · RBAC</strong></footer>
+                </aside>
+              </div>
+            </div>
+          </div>
+        </div>
+        <p className="build-preview-caption">{text.previewCaption}</p>
       </div>
-
-      <div className="website-build-code">
+      <div
+        className="build-drag-handle"
+        role="separator"
+        aria-label={text.resizePanels}
+        aria-orientation="vertical"
+        aria-controls="build-preview build-code"
+        aria-valuemin={30}
+        aria-valuemax={70}
+        aria-valuenow={previewShare}
+        tabIndex={0}
+        onKeyDown={handleResizeKeyDown}
+        onPointerDown={(event) => {
+          event.preventDefault();
+          isResizing.current = true;
+          event.currentTarget.setPointerCapture(event.pointerId);
+          resizeFromPointer(event.clientX);
+        }}
+        onPointerMove={(event) => {
+          if (isResizing.current) resizeFromPointer(event.clientX);
+        }}
+        onPointerUp={() => { isResizing.current = false; }}
+        onLostPointerCapture={() => { isResizing.current = false; }}
+      >
+        <span>
+          <span className="build-drag-arrows" aria-hidden="true"><ArrowLeft size={12} /><ArrowRight size={12} /></span>
+          <i aria-hidden="true" />
+          <em className="sr-only">{text.resizePanels}</em>
+        </span>
+      </div>
+      <div id="build-code" className="website-build-code" aria-label={text.codeSamples}>
         <div className="build-code-toolbar">
-          <div><span className="build-code-dot" /><strong>index.html</strong><span>HTML</span></div>
-          <button type="button" onClick={() => { setCharacterCount(0); setRun((value) => value + 1); }}>
-            ULANGI DEMO
+          <div className="build-code-tabs" role="tablist" aria-label={text.codeSamples}>
+            {codeSamples.map((sample) => (
+              <button
+                type="button"
+                role="tab"
+                aria-selected={activeBuildFile.id === sample.id}
+                className={activeBuildFile.id === sample.id ? 'active' : ''}
+                key={sample.id}
+                onClick={() => {
+                  setActiveFileId(sample.id);
+                  setCharacterCount(0);
+                  setRun((value) => value + 1);
+                }}
+              >
+                {sample.tab}
+              </button>
+            ))}
+          </div>
+          <button className="build-code-replay" type="button" onClick={() => { setCharacterCount(0); setRun((value) => value + 1); }}>
+            {text.replay}
           </button>
         </div>
-        <pre className="build-code-content" aria-label="Animasi pengetikan kode HTML"><code>
+        <pre className="build-code-content" role="tabpanel" aria-label={`${text.codeSource}: ${activeBuildFile.file}`}><code>
           {codeLines.map((line, index) => {
             const lineStart = codeLines.slice(0, index).reduce((total, item) => total + item.length + 1, 0);
-            const typedLine = websiteMarkup.slice(lineStart, Math.min(lineStart + line.length, characterCount));
+            const typedLine = activeBuildFile.code.slice(lineStart, Math.min(lineStart + line.length, characterCount));
             const isCurrentLine = characterCount >= lineStart && characterCount < lineStart + line.length + 1;
             return (
               <span className={`build-code-line${isCurrentLine ? ' is-typing' : ''}`} key={`${index}-${line}`}>
@@ -277,13 +405,13 @@ function WebsiteBuildDemo({ motionEnabled }) {
             );
           })}
         </code></pre>
-        <div className="build-code-status"><span><i /> {motionEnabled ? 'MENULIS HTML' : 'KODE SELESAI'}</span><span>{Math.min(100, Math.round((characterCount / websiteMarkup.length) * 100))}%</span></div>
+        <div className="build-code-status"><span><i /> {motionEnabled && characterCount < activeBuildFile.code.length ? text.writingCode : text.codeComplete}<em>{activeBuildFile.layer}</em></span><span>{Math.min(100, Math.round((characterCount / activeBuildFile.code.length) * 100))}%</span></div>
       </div>
     </div>
   );
 }
 
-function ProjectDialog({ project, onClose }) {
+function ProjectDialog({ project, onClose, text }) {
   useEffect(() => {
     if (!project) return undefined;
     const closeOnEscape = (event) => {
@@ -317,14 +445,14 @@ function ProjectDialog({ project, onClose }) {
             exit={{ opacity: 0, y: 16, scale: 0.99 }}
             transition={{ type: 'spring', stiffness: 220, damping: 24 }}
           >
-            <button className="dialog-close icon-button" onClick={onClose} aria-label="Tutup detail proyek"><X size={19} /></button>
+            <button className="dialog-close icon-button" onClick={onClose} aria-label={text.closeDetails}><X size={19} /></button>
             <div className="dialog-layout">
               <div className="dialog-visual"><img src={project.image} alt={project.alt} /></div>
               <div className="dialog-copy">
-                <p className="eyebrow"><span>{project.category}</span> · STUDI KASUS</p>
+                <p className="eyebrow"><span>{project.category}</span> · {text.caseStudy}</p>
                 <h2 className="display" id="dialog-title">{project.title}</h2>
                 <p className="dialog-description">{project.description}</p>
-                <p className="dialog-role"><span>PERAN</span>{project.role}</p>
+                <p className="dialog-role"><span>{text.roleLabel}</span>{project.role}</p>
                 <div className="dialog-stack">{project.features.map((item) => <span key={item}>{item}</span>)}</div>
                 <div className="dialog-links">
                   {project.links.map((link) => (
@@ -336,9 +464,9 @@ function ProjectDialog({ project, onClose }) {
               </div>
             </div>
             <div className="case-study-grid">
-              <article><span>TANTANGAN</span><p>{project.caseStudy.challenge}</p></article>
-              <article><span>PENDEKATAN</span><p>{project.caseStudy.approach}</p></article>
-              <article><span>HASIL YANG TERLIHAT</span><p>{project.caseStudy.outcome}</p></article>
+              <article><span>{text.challenge}</span><p>{project.caseStudy.challenge}</p></article>
+              <article><span>{text.approach}</span><p>{project.caseStudy.approach}</p></article>
+              <article><span>{text.outcome}</span><p>{project.caseStudy.outcome}</p></article>
             </div>
           </motion.section>
         </motion.div>
@@ -349,6 +477,10 @@ function ProjectDialog({ project, onClose }) {
 
 function App() {
   const prefersReducedMotion = useReducedMotion();
+  const [language, setLanguage] = useState(
+    () => window.localStorage.getItem('sulistiawan-language') === 'id' ? 'id' : 'en',
+  );
+  const text = siteContent[language];
   const [theme, setTheme] = useState(
     () => window.localStorage.getItem('sulistiawan-theme') === 'light' ? 'light' : 'dark',
   );
@@ -361,6 +493,7 @@ function App() {
   const [query, setQuery] = useState('');
   const [visibleCount, setVisibleCount] = useState(12);
   const [selectedProject, setSelectedProject] = useState(null);
+  const [gameStarted, setGameStarted] = useState(false);
   const [gameFocused, setGameFocused] = useState(false);
   const [openExperience, setOpenExperience] = useState(0);
   const [activeSection, setActiveSection] = useState('home');
@@ -374,12 +507,35 @@ function App() {
   });
   const heroY = useTransform(heroProgress, [0, 1], [0, 110]);
   const heroOpacity = useTransform(heroProgress, [0, 0.8], [1, 0.35]);
+  const localizedProjects = useMemo(
+    () => portfolioProjects.map((project) => ({
+      ...localizeProject(project, language),
+      sourceTitle: project.title,
+    })),
+    [language],
+  );
+  const categoryLabels = {
+    'Layanan Digital': language === 'en' ? 'Digital Service' : 'Layanan Digital',
+    Kreatif: language === 'en' ? 'Creative' : 'Kreatif',
+    Operasional: language === 'en' ? 'Operations' : 'Operasional',
+    'Sistem Informasi': language === 'en' ? 'Information System' : 'Sistem Informasi',
+  };
+  const categories = [...new Set(portfolioProjects.map((project) => project.category))];
+  const filterProjects = useMemo(
+    () => createProjectFilter(localizedProjects),
+    [localizedProjects],
+  );
   const filteredProjects = useMemo(
-    () => filterProjects(activeFilter, query),
-    [activeFilter, query],
+    () => filterProjects(activeFilter === 'Semua' ? 'Semua' : categoryLabels[activeFilter], query),
+    [activeFilter, categoryLabels, filterProjects, query],
   );
   const showFeaturedProjects = activeFilter === 'Semua' && !query.trim();
-  const archiveProjects = showFeaturedProjects ? filteredProjects.slice(3) : filteredProjects;
+  const featuredProjects = localizedProjects.filter(({ sourceTitle }) =>
+    featuredProjectTitles.includes(sourceTitle),
+  );
+  const archiveProjects = showFeaturedProjects
+    ? localizedProjects.filter(({ sourceTitle }) => !featuredProjectTitles.includes(sourceTitle))
+    : filteredProjects;
 
   useEffect(() => {
     window.localStorage.setItem('sulistiawan-motion', motionPreference ? 'on' : 'off');
@@ -394,6 +550,20 @@ function App() {
       theme === 'light' ? '#f6f2e9' : '#14120f',
     );
   }, [theme]);
+
+  useEffect(() => {
+    window.localStorage.setItem('sulistiawan-language', language);
+    document.documentElement.lang = language;
+    document.title = language === 'en'
+      ? 'SULISTIAWAN® — Full Stack Developer & Operations Manager'
+      : 'SULISTIAWAN® — Full Stack Developer & Manajer Operasional';
+    document.querySelector('meta[property="og:title"]')?.setAttribute('content', document.title);
+    const description = language === 'en'
+      ? 'Portfolio of Sulistiawan, S.Kom. — Full Stack Developer, Virtual Assistant, and Operations Manager from Asahan, North Sumatra.'
+      : 'Portfolio Sulistiawan, S.Kom. — Full Stack Developer, Virtual Assistant, dan Manajer Operasional dari Kabupaten Asahan, Sumatera Utara.';
+    document.querySelector('meta[name="description"]')?.setAttribute('content', description);
+    document.querySelector('meta[property="og:description"]')?.setAttribute('content', description);
+  }, [language]);
 
   useEffect(() => {
     if (!gameFocused) return undefined;
@@ -455,11 +625,11 @@ function App() {
   }, []);
 
   const navItems = [
-    ['work', 'Karya'],
-    ['game', 'Game'],
-    ['about', 'Tentang'],
-    ['journey', 'Perjalanan'],
-    ['contact', 'Kontak'],
+    ['work', text.nav.work],
+    ['game', text.nav.game],
+    ['about', text.nav.about],
+    ['journey', text.nav.journey],
+    ['contact', text.nav.contact],
   ];
 
   function selectFilter(category) {
@@ -470,30 +640,45 @@ function App() {
   return (
     <MotionConfig reducedMotion={motionEnabled ? 'user' : 'always'}>
       <motion.div className="reading-progress" style={{ scaleX: motionEnabled ? progressSpring : pageProgress }} />
-      {gameFocused && <button className="game-focus-backdrop" type="button" aria-label="Keluar dari mode fokus game" onClick={() => setGameFocused(false)} />}
+      {gameFocused && <button className="game-focus-backdrop" type="button" aria-label={text.closeGame} onClick={() => setGameFocused(false)} />}
       <header className="site-header">
-        <a className="wordmark" href="#home" aria-label="SULISTIAWAN, ke beranda">SULISTIAWAN<span>®</span></a>
-        <nav className={`desktop-nav${menuOpen ? ' is-open' : ''}`} aria-label="Navigasi utama">
+        <a className="wordmark" href="https://sulistiawan.web.id/" aria-label={text.aria.home}>SULISTIAWAN<span>®</span></a>
+        <nav className={`desktop-nav${menuOpen ? ' is-open' : ''}`} aria-label={language === 'en' ? 'Main navigation' : 'Navigasi utama'}>
           {navItems.map(([id, label]) => (
             <a key={id} href={`#${id}`} className={activeSection === id ? 'active' : ''} onClick={() => setMenuOpen(false)}>{label}</a>
           ))}
         </nav>
         <div className="header-actions">
-          <button className="motion-toggle" onClick={() => setMotionPreference((value) => !value)} aria-pressed={!motionEnabled}>
+          <button
+            className="language-toggle"
+            type="button"
+            onClick={() => {
+              setLanguage((value) => value === 'en' ? 'id' : 'en');
+              setSelectedProject(null);
+            }}
+            aria-label={text.languageLabel}
+            aria-pressed={language === 'id'}
+            data-language={language}
+          >
+            <span className={language === 'en' ? 'is-current' : ''}>EN</span>
+            <i aria-hidden="true">/</i>
+            <span className={language === 'id' ? 'is-current' : ''}>ID</span>
+          </button>
+          <button className="motion-toggle" onClick={() => setMotionPreference((value) => !value)} aria-label={`${text.motion} ${motionEnabled ? 'ON' : 'OFF'}`} aria-pressed={!motionEnabled}>
             <span className={`toggle-track${motionEnabled ? ' is-on' : ''}`}><i /></span>
-            <span>GERAK {motionEnabled ? 'ON' : 'OFF'}</span>
+            <span>{text.motion} {motionEnabled ? 'ON' : 'OFF'}</span>
           </button>
           <button
             className="theme-toggle icon-button"
             onClick={() => setTheme((value) => value === 'dark' ? 'light' : 'dark')}
-            aria-label={theme === 'dark' ? 'Aktifkan mode terang' : 'Aktifkan mode gelap'}
+            aria-label={theme === 'dark' ? text.aria.themeLight : text.aria.themeDark}
             aria-pressed={theme === 'light'}
-            title={theme === 'dark' ? 'Mode terang' : 'Mode gelap'}
+            title={theme === 'dark' ? text.aria.themeLight : text.aria.themeDark}
           >
             {theme === 'dark' ? <Sun size={17} /> : <Moon size={17} />}
           </button>
-          <a className="header-cta" href="#contact">Mari terhubung <ArrowUpRight size={14} /></a>
-          <button className="menu-toggle icon-button" onClick={() => setMenuOpen((value) => !value)} aria-label={menuOpen ? 'Tutup menu' : 'Buka menu'} aria-expanded={menuOpen}>
+          <a className="header-cta" href="#contact">{text.connect} <ArrowUpRight size={14} /></a>
+          <button className="menu-toggle icon-button" onClick={() => setMenuOpen((value) => !value)} aria-label={menuOpen ? text.aria.closeMenu : text.aria.openMenu} aria-expanded={menuOpen}>
             {menuOpen ? <X size={19} /> : <Menu size={19} />}
           </button>
         </div>
@@ -501,139 +686,131 @@ function App() {
 
       <main id="main">
         <section className="hero" id="home" ref={heroRef}>
-          <div className="hero-topline"><span>PORTFOLIO · 2026</span><span className="availability"><i /> TERBUKA UNTUK KOLABORASI</span></div>
+          <div className="hero-topline"><span>PORTFOLIO · 2026</span><span className="availability"><i /> {text.availability}</span></div>
           <motion.div className="hero-backdrop" style={motionEnabled ? { y: heroY, opacity: heroOpacity } : undefined} aria-hidden="true">PORTFOLIO</motion.div>
           <div className="hero-grid">
             <div className="hero-copy">
-              <p className="eyebrow">FULL STACK DEVELOPER <span>×</span> OPERATIONS MANAGER</p>
-              <p className="hero-greeting">Halo, saya</p>
+              <p className="eyebrow">{text.role}</p>
+              <p className="hero-greeting">{text.greeting}</p>
               <h1 className="display">Sulistiawan<span>.</span></h1>
-              <p className="hero-role">FULL STACK DEVELOPER<br />&amp; OPERATIONS MANAGER</p>
-              <p className="hero-intro">Saya Sulistiawan, S.Kom. Saya merancang arsitektur web yang tangguh dan memimpin operasional yang berjalan nyata.</p>
+              <p className="hero-role">{text.role}</p>
+              <p className="hero-intro">{text.heroIntro}</p>
               <div className="hero-actions">
-                <a className="button button-accent" href="#work">JELAJAHI KARYA <ArrowDownRight size={16} /></a>
-                <a className="text-link cv-link" href="./Asset/documents/Sulistiawan-CV.pdf" download>UNDUH CV PDF <Download size={14} /></a>
+                <a className="button button-accent" href="#work">{text.exploreWork} <ArrowDownRight size={16} /></a>
+                <a className="text-link cv-link" href="./Asset/documents/Sulistiawan-CV.pdf" download>{text.downloadCv} <Download size={14} /></a>
               </div>
             </div>
-            <ProfilePortrait />
-            <aside className="hero-stats" aria-label="Ringkasan pengalaman">
-              <div><strong>14<span>+</span></strong><small>TAHUN BERKARYA</small></div>
-              <div><strong>06</strong><small>TAHUN MEMIMPIN</small></div>
-              <div><strong>10<span>+</span></strong><small>PROYEK DIGITAL</small></div>
+            <ProfilePortrait text={text} />
+            <aside className="hero-stats" aria-label={text.aria.experience}>
+              {['15+', '06', '10+'].map((value, index) => (
+                <div key={value}><strong>{value}</strong><small>{text.stats[index]}</small></div>
+              ))}
             </aside>
           </div>
           <div className="hero-bottom">
-            <span><MapPin size={13} /> KAB. ASAHAN, SUMATERA UTARA</span>
-            <span className="hero-bottom-note">Clean code. <i>Solid operations.</i></span>
-            <a href="#work" aria-label="Gulir ke karya"><ArrowDown size={16} /></a>
+            <span><MapPin size={13} /> {text.location}</span>
+            <span className="hero-bottom-note">{language === 'en'
+              ? <>Clean code. <i>Solid operations.</i></>
+              : <>Kode yang rapi. <i>Operasional yang solid.</i></>}</span>
+            <a href="#work" aria-label={text.aria.scrollWork}><ArrowDown size={16} /></a>
           </div>
         </section>
 
         <section className="intro-band section-wrap">
           <Reveal enabled={motionEnabled} className="intro-band-inner">
             <span className="intro-mark">“</span>
-            <p>Menghubungkan <em>teknologi</em> yang tepat dengan <em>kepemimpinan</em> yang berdampak.</p>
+            <p>{language === 'en'
+              ? <>Connecting the right <em>technology</em> with <em>impactful leadership.</em></>
+              : <>Menghubungkan <em>teknologi</em> yang tepat dengan <em>kepemimpinan yang berdampak.</em></>}</p>
             <span className="intro-signature">Sulistiawan, S.Kom.</span>
           </Reveal>
         </section>
 
         <section className="work-section section-wrap" id="work">
           <Reveal enabled={motionEnabled}>
-            <SectionHeading index="01" eyebrow="SELECTED WORK" note="Sistem digital yang dirancang untuk kebutuhan nyata.">
-                Karya <span className="accent">terpilih.</span>
+            <SectionHeading index="01" eyebrow={text.selectedWork} note={text.selectedNote}>
+                {language === 'en' ? <>Selected <span className="accent">work.</span></> : <>Karya <span className="accent">terpilih.</span></>}
               </SectionHeading>
             </Reveal>
-          {showFeaturedProjects && <ProjectShowcaseGallery items={showcases.slice(0, 3)} startIndex={0} />}
           {showFeaturedProjects && <div className="featured-grid">
-            {filteredProjects.slice(0, 3).map((project, index) => (
-            <ProjectCard key={`featured-${project.title}`} project={project} index={index} featured onOpen={setSelectedProject} />
+            {featuredProjects.map((project, index) => (
+            <ProjectCard key={`featured-${project.sourceTitle}`} project={project} index={index} featured text={text} onOpen={setSelectedProject} />
             ))}
             </div>}
 
           <div className="archive-heading">
-              <div><p className="eyebrow"><span>01.2</span> PROJECT ARCHIVE</p><h3 className="display">{showFeaturedProjects ? 'Eksplorasi' : 'Hasil'} <span className="accent">{showFeaturedProjects ? 'lainnya.' : 'pencarian.'}</span></h3></div>
-              <span className="archive-count">{filteredProjects.length.toString().padStart(2, '0')} KARYA</span>
+              <div><p className="eyebrow"><span>01.2</span> {text.projectArchive}</p><h3 className="display">{showFeaturedProjects ? text.exploreOther : text.searchResults}<span className="accent">.</span></h3></div>
+              <span className="archive-count">{archiveProjects.length.toString().padStart(2, '0')} {text.works}</span>
           </div>
-          {showFeaturedProjects && <ProjectShowcaseGallery items={showcases.slice(3)} startIndex={3} />}
           <div className="archive-tools">
-            <div className="filter-list" role="group" aria-label="Filter kategori proyek">
-              {categories.map((category) => (
+            <div className="filter-list" role="group" aria-label={text.filter}>
+              {['Semua', ...categories].map((category) => (
                 <button key={category} className={activeFilter === category ? 'filter-chip active' : 'filter-chip'} onClick={() => selectFilter(category)} aria-pressed={activeFilter === category}>
-                  {category}{activeFilter === category && <span className="filter-indicator" />}
+                  {category === 'Semua' ? (language === 'en' ? 'All' : 'Semua') : categoryLabels[category]}{activeFilter === category && <span className="filter-indicator" />}
                 </button>
               ))}
             </div>
             <label className="search-field">
-              <span className="sr-only">Cari proyek</span>
-              <input value={query} onChange={(event) => { setQuery(event.target.value); setVisibleCount(12); }} placeholder="Cari proyek..." />
+              <span className="sr-only">{text.search}</span>
+              <input value={query} onChange={(event) => { setQuery(event.target.value); setVisibleCount(12); }} placeholder={text.search} />
               <span aria-hidden="true">⌕</span>
             </label>
           </div>
           <motion.div className="archive-grid" layout>
             <AnimatePresence mode="popLayout">
               {archiveProjects.slice(0, visibleCount).map((project, index) => (
-                <ProjectCard key={project.title} project={project} index={index} onOpen={setSelectedProject} />
+                <ProjectCard key={project.sourceTitle} project={project} index={index} text={text} onOpen={setSelectedProject} />
               ))}
             </AnimatePresence>
           </motion.div>
           {archiveProjects.length === 0 ? (
-            <div className="empty-state"><p>Tidak ada karya yang cocok.</p><button className="text-link" onClick={() => { setQuery(''); selectFilter('Semua'); }}>HAPUS FILTER <ArrowRight size={13} /></button></div>
+            <div className="empty-state"><p>{text.noResults}</p><button className="text-link" onClick={() => { setQuery(''); selectFilter('Semua'); }}>{text.clearFilter} <ArrowRight size={13} /></button></div>
           ) : archiveProjects.length > visibleCount ? (
-            <button className="load-more" onClick={() => setVisibleCount((count) => count + 4)}>MUAT LEBIH BANYAK <Plus size={15} /></button>
+            <button className="load-more" onClick={() => setVisibleCount((count) => count + 4)}>{text.loadMore} <Plus size={15} /></button>
           ) : (
-            <p className="archive-end"><Check size={14} /> SELURUH KARYA DITAMPILKAN</p>
+            <p className="archive-end"><Check size={14} /> {text.allShown}</p>
           )}
         </section>
 
-        <section
-          className={`game-section section-wrap${gameFocused ? ' is-focused' : ''}`}
-          id="game"
-          onClick={(event) => {
-            if (!gameFocused && event.target instanceof Element && !event.target.closest('a, button, iframe, input')) {
-              setGameFocused(true);
-            }
-          }}
-        >
+        <section className={`game-section section-wrap${gameFocused ? ' is-focused' : ''}`} id="game">
           <div className="game-heading">
             <div className="game-intro">
-              <p className="eyebrow"><span>02</span> / PLAYABLE PROJECT</p>
-              <h2 className="display section-title">Pixel Ninja<span className="accent">: Segel Terakhir.</span></h2>
-              <p>Game aksi pixel-art tentang ninja Desa Kage. Mainkan langsung di sini: bertahan, kuasai jurus, dan hadapi Shogun tanpa meninggalkan portfolio.</p>
+              <p className="eyebrow"><span>02</span> / {text.gameLabel}</p>
+              <h2 className="display section-title">Pixel Ninja<span className="accent">{language === 'en' ? ': The Last Seal.' : ': Segel Terakhir.'}</span></h2>
+              <p>{text.gameDescription}</p>
             </div>
-            <img
-              className="game-poster"
-              src="./Asset/img/projects/pixel-ninja.webp"
-              alt="Ilustrasi Pixel Ninja menghadapi Shogun di arena permainan"
-              loading="lazy"
-              decoding="async"
-            />
           </div>
-          <div className="game-frame-shell">
+          {!gameStarted ? (
+            <button className="game-cover-launch" type="button" onClick={() => setGameStarted(true)} aria-label={text.playGame}>
+              <img src="./Asset/img/projects/pixel-ninja.webp" alt={text.gameCoverAlt} loading="lazy" decoding="async" />
+              <span><Gamepad2 size={17} /> {text.playGame}</span>
+            </button>
+          ) : <div className="game-frame-shell">
             <div className="game-frame-toolbar">
-              <span><i /> GAME IN BROWSER</span>
+              <span><i /> {text.gameInBrowser}</span>
               <div className="game-toolbar-actions">
                 <button type="button" onClick={() => setGameFocused((focused) => !focused)}>
                   {gameFocused ? <Minimize2 size={13} /> : <Maximize2 size={13} />}
-                  {gameFocused ? 'KEMBALI KE PORTOFOLIO' : 'MODE FOKUS'}
+                  {gameFocused ? text.returnPortfolio : text.focusMode}
                 </button>
-                <a href="./game.html" target="_blank" rel="noreferrer">BUKA HALAMAN GAME <ArrowUpRight size={13} /></a>
+                <a href="./game.html" target="_blank" rel="noreferrer">{text.openGame} <ArrowUpRight size={13} /></a>
               </div>
             </div>
             <iframe
               ref={gameFrameRef}
               className="game-frame"
               src="./game.html?embed=portfolio"
-              title="Pixel Ninja: Segel Terakhir — game aksi yang dapat dimainkan"
+              title={text.gameTitle}
               loading="lazy"
               allow="autoplay; fullscreen"
               allowFullScreen
             />
-          </div>
-          <p className="game-controls"><Gamepad2 size={15} /> {`Desktop: Spasi/W lompat · ↓/S merunduk · Z/J tebas · X/K kunai · C/L tembak · P jeda. Ponsel: gunakan D-pad dan tombol aksi bergaya konsol di dalam game.`}</p>
+          </div>}
+          {gameStarted && <p className="game-controls"><Gamepad2 size={15} /> {text.gameControls}</p>}
         </section>
 
-        <section className="brand-strip" aria-label="Institusi, kolaborator, dan teknologi">
-          <span className="brand-label">BERTUMBUH BERSAMA</span>
+        <section className="brand-strip" aria-label={text.growingTogether}>
+          <span className="brand-label">{text.growingTogether}</span>
           <div className="brand-viewport"><div className="brand-rail">
             {[...brands, ...brands].map((brand, index) => <span className="brand-item" key={`${brand}-${index}`}>{brand}<i>✳</i></span>)}
           </div></div>
@@ -641,12 +818,26 @@ function App() {
 
         <section className="recognition-section section-wrap" id="recognition">
           <Reveal enabled={motionEnabled}>
-            <SectionHeading index="02" eyebrow="RECOGNITION & MILESTONES" note="Babak perjalanan yang membentuk cara saya bekerja.">
-              Jejak <span className="accent">bermakna.</span>
+            <SectionHeading index="02" eyebrow={language === 'en' ? 'RECOGNITION & MILESTONES' : 'PENGAKUAN & PENCAPAIAN'} note={language === 'en' ? 'Milestones that shaped how I work.' : 'Babak perjalanan yang membentuk cara saya bekerja.'}>
+              {language === 'en' ? <>Meaningful <span className="accent">milestones.</span></> : <>Jejak <span className="accent">bermakna.</span></>}
             </SectionHeading>
           </Reveal>
+          <ol className="milestone-timeline" aria-label={text.milestoneTimeline}>
+            {[...text.milestones]
+              .sort((a, b) => Number(a.year.slice(0, 4)) - Number(b.year.slice(0, 4)))
+              .map((item) => (
+                <li className="milestone-timeline-item" key={`${item.year}-${item.title}`}>
+                  <span className="milestone-timeline-year">{item.year}</span>
+                  <span className="milestone-timeline-marker" aria-hidden="true" />
+                  <div className="milestone-timeline-detail">
+                    <h3>{item.title}</h3>
+                    <span>{item.place}</span>
+                  </div>
+                </li>
+              ))}
+          </ol>
           <div className="milestone-list">
-            {milestones.map((item, index) => (
+            {text.milestones.map((item, index) => (
               <Reveal enabled={motionEnabled} as="article" className="milestone-row" delay={index * 0.035} key={item.title}>
                 <span className="milestone-year">{item.year}</span>
                 <h3>{item.title}</h3>
@@ -659,39 +850,41 @@ function App() {
 
         <section className="architecture-section section-wrap" id="architecture">
           <Reveal enabled={motionEnabled}>
-            <SectionHeading index="03" eyebrow="WEB PAGE BUILD" note="Lihat markup HTML di sisi kanan diketik dan elemen halaman terbentuk langsung di pratinjau kiri.">
-              Dari kode ke <span className="accent">halaman web.</span>
+            <SectionHeading index="03" eyebrow={text.webBuild} note={text.webBuildNote}>
+              {language === 'en' ? <>From code to <span className="accent">web page.</span></> : <>Dari kode ke <span className="accent">halaman web.</span></>}
             </SectionHeading>
           </Reveal>
-          <WebsiteBuildDemo motionEnabled={motionEnabled} />
+          <WebsiteBuildDemo motionEnabled={motionEnabled} text={text} />
         </section>
 
         <section className="about-section section-wrap" id="about">
           <Reveal enabled={motionEnabled}>
-            <SectionHeading index="04" eyebrow="BEHIND THE SYSTEM" note="Perspektif teknis yang berpijak pada kebutuhan manusia dan operasional.">
-              Tentang <span className="accent">saya.</span>
+            <SectionHeading index="04" eyebrow={text.aboutLabel} note={text.aboutNote}>
+              {language === 'en' ? <>About <span className="accent">me.</span></> : <>Tentang <span className="accent">saya.</span></>}
             </SectionHeading>
           </Reveal>
           <div className="about-grid">
             <div className="about-story">
               <span className="about-big-mark">S.</span>
-              <p className="about-lead">Dua dunia. Satu tujuan: <span>membuat semuanya bekerja lebih baik.</span></p>
-              <p>Saya Sulistiawan, S.Kom., Full Stack Developer sekaligus Manajer Operasional dari Kabupaten Asahan, Sumatera Utara. Saya menjembatani pengembangan aplikasi web—dari frontend hingga backend—dengan pengalaman memimpin tim dan proses lintas divisi.</p>
-              <p>Teknologi terbaik bukan sekadar rapi di kode. Ia membantu orang mengambil keputusan dan menjalankan pekerjaan dengan lebih terarah.</p>
+              <p className="about-lead">{language === 'en'
+                ? <>Two worlds. One goal: <span>make things work better.</span></>
+                : <>Dua dunia. Satu tujuan: <span>membuat semuanya bekerja lebih baik.</span></>}</p>
+              <p>{text.aboutFirst}</p>
+              <p>{text.aboutSecond}</p>
               <span className="handwriting">Build with purpose.</span>
             </div>
             <div className="about-details">
               <div className="education-block">
-                <p className="eyebrow">PENDIDIKAN & PRAKTIK</p>
-                <article><span>2026</span><div><h3>Universitas Royal</h3><p>S1 Sistem Komputer · S.Kom.</p></div><ArrowUpRight size={15} /></article>
-                <article><span>2012</span><div><h3>AMIK Royal Kisaran</h3><p>D3 Teknik Komputer · A.Md.</p></div><ArrowUpRight size={15} /></article>
-                <article><span>2012—26</span><div><h3>Pengalaman Industri</h3><p>Wawancellcomp · Markaz Yatim</p></div><ArrowUpRight size={15} /></article>
+                <p className="eyebrow">{text.education}</p>
+                <article><span>2026</span><div><h3>Universitas Royal</h3><p>{text.degree}</p></div><ArrowUpRight size={15} /></article>
+                <article><span>2012</span><div><h3>AMIK Royal Kisaran</h3><p>{text.diploma}</p></div><ArrowUpRight size={15} /></article>
+                <article><span>2011—26</span><div><h3>{text.industryExperience}</h3><p>Wawancellcomp · Markaz Yatim</p></div><ArrowUpRight size={15} /></article>
               </div>
-              <div className="skills-block"><p className="eyebrow">KEAHLIAN PILIHAN</p><div className="skill-cloud">{skills.map((skill) => <span key={skill}>{skill}</span>)}</div></div>
+              <div className="skills-block"><p className="eyebrow">{text.selectedSkills}</p><div className="skill-cloud">{text.skills.map((skill) => <span key={skill}>{skill}</span>)}</div></div>
             </div>
           </div>
           <div className="process-row">
-            {['Pahami kebutuhan', 'Rancang sistem', 'Bangun & uji', 'Evaluasi operasional'].map((step, index) => (
+            {text.process.map((step, index) => (
               <div className="process-step" key={step}><span>0{index + 1}</span><strong>{step}</strong>{index < 3 && <ArrowRight size={14} />}</div>
             ))}
           </div>
@@ -699,17 +892,17 @@ function App() {
 
         <section className="journey-section section-wrap" id="journey">
           <Reveal enabled={motionEnabled}>
-            <SectionHeading index="05" eyebrow="THE JOURNEY" note="Belajar, memimpin, dan membangun — satu langkah nyata setiap waktu.">
-              Perjalanan <span className="accent">saya.</span>
+            <SectionHeading index="05" eyebrow={text.journey} note={text.journeyNote}>
+              {language === 'en' ? <>My <span className="accent">journey.</span></> : <>Perjalanan <span className="accent">saya.</span></>}
             </SectionHeading>
           </Reveal>
           <div className="journey-grid">
             <div className="experience-list">
-              {experience.map((item, index) => (
-                <article className={`experience-item${openExperience === index ? ' expanded' : ''}`} key={item.number}>
+              {text.experience.map((item, index) => (
+                <article className={`experience-item${openExperience === index ? ' expanded' : ''}`} key={index}>
                   <button className="experience-trigger" onClick={() => setOpenExperience(openExperience === index ? -1 : index)} aria-expanded={openExperience === index}>
-                    <span className="experience-number">{item.number}</span>
-                    <span className="experience-main"><small>{item.date}</small><strong>{item.title}</strong><em>{item.company}</em></span>
+                    <span className="experience-number">{String(index + 1).padStart(2, '0')}</span>
+                    <span className="experience-main"><small>{item.date}</small><strong>{item.title}</strong><em>{item.company} · {item.workMode}</em></span>
                     <span className="experience-plus">{openExperience === index ? <Minus size={17} /> : <Plus size={17} />}</span>
                   </button>
                   <AnimatePresence initial={false}>
@@ -721,11 +914,13 @@ function App() {
                   </AnimatePresence>
                 </article>
               ))}
-              <a className="button button-outline journey-cv" href="./Asset/documents/Sulistiawan-CV.pdf" download>UNDUH CV PDF <Download size={14} /></a>
+              <a className="button button-outline journey-cv" href="./Asset/documents/Sulistiawan-CV.pdf" download>{text.downloadCv} <Download size={14} /></a>
             </div>
             <div className="journey-quote">
               <span className="quote-mark">“</span>
-              <p>Teknologi adalah alat. <em>Kepemimpinan adalah cara kita mengarahkannya.</em></p>
+              <p>{language === 'en'
+                ? <>Technology is a tool. <em>Leadership is how we guide it.</em></>
+                : <>Teknologi adalah alat. <em>Kepemimpinan adalah cara kita mengarahkannya.</em></>}</p>
               <span className="quote-credit">SULISTIAWAN, S.KOM. <i>— 2026</i></span>
               <div className="quote-decoration">S.</div>
             </div>
@@ -734,44 +929,49 @@ function App() {
 
         <section className="contact-section section-wrap" id="contact">
           <Reveal enabled={motionEnabled}>
-            <p className="eyebrow"><span>06</span> / LET'S BUILD SOMETHING</p>
-            <h2 className="display contact-title">Ada ide?<br /><span>Mari wujudkan.</span></h2>
+            <p className="eyebrow"><span>06</span> / {text.contactEyebrow}</p>
+            <h2 className="display contact-title">{language === 'en'
+              ? <>Have an idea?<br /><span>Let’s make it real.</span></>
+              : <>Ada ide?<br /><span>Mari wujudkan.</span></>}</h2>
           </Reveal>
           <div className="contact-grid">
             <div className="contact-intro">
-              <p>Sedang membangun produk, mengembangkan tim, atau merapikan proses operasional? Saya terbuka untuk percakapan dan kolaborasi yang bermakna.</p>
+              <p>{text.contactIntro}</p>
               <a className="contact-email" href="mailto:sulist.master@gmail.com">sulist.master@gmail.com <ArrowUpRight size={17} /></a>
-              <p className="contact-location"><MapPin size={14} /> KAB. ASAHAN, SUMATERA UTARA</p>
+              <p className="contact-location"><MapPin size={14} /> {text.location}</p>
             </div>
             <form className="contact-form" onSubmit={(event) => {
               event.preventDefault();
               const form = new FormData(event.currentTarget);
               const name = String(form.get('name') ?? '').trim();
               const message = String(form.get('message') ?? '').trim();
-              const text = `Halo Sulistiawan, saya ${name}. ${message}`;
-              window.open(`https://wa.me/6285261804096?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
+              const greeting = language === 'en'
+                ? `Hello Sulistiawan, my name is ${name}. ${message}`
+                : `Halo Sulistiawan, saya ${name}. ${message}`;
+              window.open(`https://wa.me/6285261804096?text=${encodeURIComponent(greeting)}`, '_blank', 'noopener,noreferrer');
             }}>
-              <label>Nama Anda<input name="name" autoComplete="name" required placeholder="Bagaimana saya menyapa Anda?" /></label>
-              <label>Ceritakan sedikit tentang ide Anda<textarea name="message" rows="3" required placeholder="Ceritakan kebutuhan atau rencana Anda..." /></label>
-              <button className="button button-accent" type="submit">KIRIM VIA WHATSAPP <Send size={14} /></button>
-              <span className="form-note">Pesan akan diteruskan ke WhatsApp · +62 852-6180-4096</span>
+              <label>{text.name}<input name="name" autoComplete="name" required placeholder={text.namePlaceholder} /></label>
+              <label>{text.messageLabel}<textarea name="message" rows="3" required placeholder={text.messagePlaceholder} /></label>
+              <button className="button button-accent" type="submit">{text.sendWhatsApp} <Send size={14} /></button>
+              <span className="form-note">{text.formNote} · +62 852-6180-4096</span>
             </form>
           </div>
         </section>
       </main>
 
       <footer className="site-footer">
-        <a className="wordmark footer-wordmark" href="#home">SULISTIAWAN<span>®</span></a>
-        <span className="footer-copy">© 2026 · DIBUAT DENGAN KETELITIAN DARI ASAHAN, INDONESIA.</span>
+        <a className="wordmark footer-wordmark" href="https://sulistiawan.web.id/">SULISTIAWAN<span>®</span></a>
+        <span className="footer-copy">{text.footer}</span>
         <div className="social-links">
-          <a href="https://www.linkedin.com/in/sulistiawan-s-kom-56215b92" target="_blank" rel="noreferrer" aria-label="LinkedIn Sulistiawan"><Linkedin size={16} /></a>
-          <a href="https://github.com/wawancellcomp" target="_blank" rel="noreferrer" aria-label="GitHub Wawancellcomp"><Github size={16} /></a>
-          <a href="https://wawancellcomp.github.io/" target="_blank" rel="noreferrer" aria-label="Beranda portfolio Sulistiawan"><Globe size={16} /></a>
-          <a href="mailto:sulist.master@gmail.com" aria-label="Email Sulistiawan"><Mail size={16} /></a>
+          <a href="https://www.linkedin.com/in/sulistiawan-s-kom-56215b92" target="_blank" rel="noreferrer" aria-label={text.aria.linkedin}><Linkedin size={16} /></a>
+          <a href="https://github.com/wawancellcomp" target="_blank" rel="noreferrer" aria-label={text.aria.github}><Github size={16} /></a>
+          <a href="https://sulistiawan.web.id/" target="_blank" rel="noreferrer" aria-label={text.aria.website}><Globe size={16} /></a>
+          <a href="https://www.instagram.com/wansulistiawan/" target="_blank" rel="noreferrer" aria-label={text.aria.instagram}><Instagram size={16} /></a>
+          <a href="mailto:sulist.master@gmail.com" aria-label={text.aria.email}><Mail size={16} /></a>
         </div>
       </footer>
 
-      <ProjectDialog project={selectedProject} onClose={() => setSelectedProject(null)} />
+      <ProjectDialog project={selectedProject} onClose={() => setSelectedProject(null)} text={text} />
     </MotionConfig>
   );
 }

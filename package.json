@@ -6,9 +6,12 @@
   "scripts": {
     "build": "node scripts/build.mjs",
     "dev": "node scripts/dev.mjs",
-    "check": "node scripts/check.mjs"
+    "dev:api": "node --env-file-if-exists=.env server/index.js",
+    "check": "node scripts/check.mjs",
+    "test:cloudinary": "node --test scripts/cloudinary.test.mjs"
   },
   "dependencies": {
+    "cloudinary": "^2.11.0",
     "framer-motion": "^12.23.0",
     "lucide-react": "^0.468.0",
     "react": "^19.2.0",
