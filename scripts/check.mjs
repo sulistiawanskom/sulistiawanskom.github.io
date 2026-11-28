@@ -8,6 +8,12 @@ const projects = JSON.parse(await readFile('src/data/projects.json', 'utf8'));
 const brands = JSON.parse(await readFile('src/data/brands.json', 'utf8'));
 const showcases = JSON.parse(await readFile('src/data/showcases.json', 'utf8'));
 const app = await readFile('src/app.jsx', 'utf8');
+const cvSources = await Promise.all([
+  'Asset/documents/cv.html',
+  'Asset/documents/cv-senior-full-stack-en.html',
+  'Asset/documents/cv-technology-operations-id.html',
+  'Asset/documents/cv-technology-operations-en.html',
+].map((path) => readFile(path, 'utf8')));
 const index = await readFile('index.html', 'utf8');
 const styles = await readFile('src/styles.css', 'utf8');
 const customDomain = (await readFile('CNAME', 'utf8')).trim();
@@ -20,7 +26,7 @@ const levelSpeeds = Object.fromEntries(
     .map(([, level, speed]) => [level, Number(speed)]),
 );
 
-assert.equal(projects.length, 14, 'The portfolio must retain all 14 case studies.');
+assert.equal(projects.length, 16, 'The portfolio must retain all 16 case studies.');
 assert(projects.every((project) =>
   project.title && project.category && project.description && project.image && project.alt &&
   project.features.length && project.links.length &&
@@ -37,6 +43,18 @@ assert(showcases.every(({ title, alt, image }) => title && alt && image));
 const websiteProjects = projects.filter(({ links }) =>
   links.some(({ url }) => !url.startsWith('https://github.com/')),
 );
+assert(
+  websiteProjects.every(({ links }) =>
+    links.length === 2 && links[1].url.startsWith('https://github.com/'),
+  ),
+  'Every website project must include its GitHub repository.',
+);
+assert(
+  websiteProjects.every((project) =>
+    localizeProject(project, 'en').links[1].label === 'GITHUB REPOSITORY',
+  ),
+  'Repository links must be labeled in English.',
+);
 assert.deepEqual(
   websiteProjects.map(({ title }) => title),
   [
@@ -48,6 +66,8 @@ assert.deepEqual(
     'MarkazYatim.my.id',
     'Photoboothku POS & Booking',
     'Photoboothku StudioPro Cetak Foto',
+    'MTS ABM — Portal Madrasah',
+    'SJek — Ojek, SFood & SSend',
   ],
   'All public website projects must remain available.',
 );
@@ -67,25 +87,26 @@ const featuredProjectTitles = [
 const displayedProjects = projects.filter(({ title }) =>
   !excludedProjectTitles.includes(title),
 );
-assert.equal(displayedProjects.length, 8, 'The portfolio must display 8 retained projects.');
-assert.equal(
-  displayedProjects.filter(({ title }) => !featuredProjectTitles.includes(title)).length,
-  5,
-  'The project archive must show the five additional websites.',
-);
-const archiveProjects = displayedProjects.filter(({ title }) =>
-  !featuredProjectTitles.includes(title),
-);
+assert.equal(displayedProjects.length, 10, 'The portfolio must display 10 website projects.');
+const archiveProjects = displayedProjects;
+assert.equal(archiveProjects.length, 10, 'The project archive must show all 10 website projects.');
 assert.deepEqual(
-  new Set(archiveProjects.flatMap(({ links }) => links.map(({ url }) => url))),
+  new Set(archiveProjects.flatMap(({ links }) =>
+    links.map(({ url }) => url).filter((url) => !url.startsWith('https://github.com/')),
+  )),
   new Set([
+    'https://laundryqu.github.io/',
+    'https://photoboothku.github.io/',
+    'https://laundryqu.github.io/pos.html',
     'https://wansulistiawan.github.io/markaz/',
     'https://sisfoabm.github.io/',
     'https://markazyatim.my.id/',
     'https://photoboothku.github.io/pos.html',
     'https://photoboothku.github.io/cetakfoto.html',
+    'https://mtsabm.github.io/',
+    'https://s-jek.github.io/',
   ]),
-  'The archive must contain the requested additional website URLs.',
+  'The archive must contain all requested website URLs.',
 );
 const projectImages = projects.map(({ image }) => image);
 assert(projectImages.every((image) => image.endsWith('.webp')), 'Project screenshots must use WebP.');
@@ -93,25 +114,81 @@ await Promise.all(
   projectImages.map((image) => access(resolve(image.replace(/^\.\//, '')))),
 );
 const projectLinks = projects.flatMap(({ links }) => links.map(({ url }) => url));
-assert.equal(projectLinks.length, 14, 'All project links must remain available.');
+assert.equal(projectLinks.length, 26, 'All project website and repository links must remain available.');
 assert.deepEqual(
   new Set(projectLinks),
   new Set([
     'https://github.com/wawancellcomp',
     'https://laundryqu.github.io/',
+    'https://github.com/laundryqu/laundryqu.github.io',
     'https://wansulistiawan.github.io/markaz/',
+    'https://github.com/wansulistiawan/markaz',
     'https://photoboothku.github.io/',
+    'https://github.com/photoboothku/photoboothku.github.io',
     'https://laundryqu.github.io/pos.html',
     'https://sisfoabm.github.io/',
+    'https://github.com/sisfoabm/sisfoabm.github.io',
     'https://markazyatim.my.id/',
+    'https://github.com/markazyatim/markazyatim.github.io',
     'https://photoboothku.github.io/pos.html',
     'https://photoboothku.github.io/cetakfoto.html',
+    'https://mtsabm.github.io/',
+    'https://github.com/mtsabm/mtsabm.github.io',
+    'https://s-jek.github.io/',
+    'https://github.com/s-jek/s-jek.github.io',
   ]),
 );
+const cvProjectLinks = [
+  'https://laundryqu.github.io/',
+  'https://laundryqu.github.io/pos.html',
+  'https://photoboothku.github.io/',
+  'https://wansulistiawan.github.io/markaz/',
+  'https://sisfoabm.github.io/',
+  'https://mtsabm.github.io/',
+  'https://markazyatim.my.id/',
+  'https://photoboothku.github.io/pos.html',
+  'https://photoboothku.github.io/cetakfoto.html',
+  'https://sjek.github.io/',
+  'https://github.com/laundryqu/laundryqu.github.io',
+  'https://github.com/photoboothku/photoboothku.github.io',
+  'https://github.com/wansulistiawan/markaz',
+  'https://github.com/sisfoabm/sisfoabm.github.io',
+  'https://github.com/mtsabm/mtsabm.github.io',
+  'https://github.com/markazyatim/markazyatim.github.io',
+  'https://github.com/sjek/sjek.github.io',
+];
+for (const cvSource of cvSources) {
+  assert.match(cvSource, /<h2>More Work<\/h2>|<h2>Proyek Lainnya \(More Work\)<\/h2>/);
+  assert.match(cvSource, /https:\/\/www\.linkedin\.com\/in\/wansulistiawan/);
+  assert(cvProjectLinks.every((url) => cvSource.includes(url)), 'Each CV must include all website and repository links.');
+}
 await access(resolve('Asset/img/sulistiawan.webp'));
-await access(resolve('Asset/documents/Sulistiawan-CV.pdf'));
+await Promise.all([
+  'Sulistiawan-CV.pdf',
+  'Sulistiawan-CV-Senior-Full-Stack-Developer-EN.pdf',
+  'Sulistiawan-CV-CTO-Operations-Manager-ID.pdf',
+  'Sulistiawan-CV-CTO-Operations-Manager-EN.pdf',
+  'cv.html',
+  'cv-senior-full-stack-en.html',
+  'cv-technology-operations-id.html',
+  'cv-technology-operations-en.html',
+].map((filename) => access(resolve(`Asset/documents/${filename}`))));
 await access(resolve('game.html'));
 await access(resolve('Asset/img/projects/pixel-ninja.webp'));
+for (const language of ['en', 'id']) {
+  assert(siteContent[language].cvProfilePicker);
+  assert(siteContent[language].cvTypes.seniorFullStack);
+  assert(siteContent[language].cvTypes.technologyOperations);
+  const companySite = siteContent[language].companySite;
+  assert(companySite.companyName && companySite.heroTitle && companySite.heroDescription);
+  assert.equal(companySite.heroVisual, 'cargo-ship');
+  assert.equal(companySite.capabilities.length, 3);
+  assert.equal(companySite.projects.length, 3);
+  assert.deepEqual(
+    companySite.projects.map(({ visual }) => visual),
+    ['import', 'export', 'documents'],
+  );
+}
 assert.equal(customDomain, 'sulistiawan.web.id');
 assert.match(index, /<html lang="en">/);
 assert.match(index, /<link rel="canonical" href="https:\/\/sulistiawan\.web\.id\/"/);
@@ -170,6 +247,15 @@ assert.equal(
   localizeProject(projects.find(({ title }) => title === 'Photoboothku StudioPro Cetak Foto'), 'en').title,
   'Photoboothku StudioPro Photo & Print',
 );
+assert.equal(
+  localizeProject(projects.find(({ title }) => title === 'MTS ABM — Portal Madrasah'), 'en').links[1].label,
+  'GITHUB REPOSITORY',
+);
+assert.equal(
+  localizeProject(projects.find(({ title }) => title === 'SJek — Ojek, SFood & SSend'), 'en').links[0].label,
+  'VISIT SJEK',
+);
+assert.match(app, /const archiveProjects = showFeaturedProjects\s*\?\s*localizedProjects\s*:\s*filteredProjects;/);
 assert.match(app, /className=\{`game-section section-wrap\$\{gameFocused/);
 assert.match(app, /<iframe[\s\S]*?src="\.\/game\.html\?embed=portfolio"/);
 assert.match(app, /title=\{text\.gameTitle\}/);
@@ -177,31 +263,45 @@ assert.match(app, /className="game-cover-launch"[\s\S]*?setGameStarted\(true\)/)
 assert.match(app, /\{gameStarted && <p className="game-controls">/);
 assert.match(app, /WebsiteBuildDemo motionEnabled=\{motionEnabled\} text=\{text\}/);
 assert.match(app, /function createFullStackCodeSamples\(text\)/);
-assert.match(app, /file: 'OrdersDashboard\.jsx'/);
-assert.match(app, /file: 'orders\.route\.js'/);
-assert.match(app, /file: 'schema\.sql'/);
-assert.match(app, /className="build-stack-flow"/);
+assert.match(app, /file: 'CompanyProfile\.jsx'/);
+assert.match(app, /file: 'shipments\.route\.js'/);
+assert.match(app, /file: 'trade-shipments\.sql'/);
+assert.match(app, /<TradeProfile>/);
+assert.match(app, /<TradeNavigation \/>/);
+assert.match(app, /<TradeHero/);
+assert.match(app, /<ServiceStrip/);
+assert.match(app, /<TradeGallery>/);
+assert.match(app, /<ContactBand \/>/);
+assert.match(app, /hasRenderedCode\('<TradeNavigation'\)/);
+assert.match(app, /hasRenderedCode\('<TradeGallery>'\)/);
+assert.match(app, /if \(index >= activeBuildFile\.code\.length\) \{\s*index = 0;\s*setCharacterCount\(0\);\s*timeoutId = window\.setTimeout\(typeNextCharacter, 650\);/);
 assert.match(app, /role="tablist" aria-label=\{text\.codeSamples\}/);
 assert.match(app, /const excludedProjectTitles = \[[\s\S]*?Sistem Informasi Manajemen Markaz Yatim[\s\S]*?Wawancellcomp Enterprise POS & Inventory[\s\S]*?Portal Operasional & Evaluasi Lintas Divisi[\s\S]*?RESTful API Gateway & Authentication Service[\s\S]*?Sistem Akademik & Arsip Digital[\s\S]*?Dashboard Monitoring Program & KPI[\s\S]*?\];/);
 assert.match(app, /const portfolioProjects = projects\.filter\(\(\{ title \}\) =>\s*!excludedProjectTitles\.includes\(title\),?\s*\);/);
-assert.match(app, /const \[previewShare, setPreviewShare\] = useState\(50\)/);
-assert.match(app, /role="separator"[\s\S]*?aria-valuenow=\{previewShare\}[\s\S]*?onPointerMove=/);
-assert.match(app, /aria-label=\{text\.resizePanels\}/);
-assert.match(app, /aria-orientation="vertical"/);
-assert.match(app, /resizeFromPointer\(event\.clientX\)/);
-assert.match(app, /event\.key === 'ArrowLeft'[\s\S]*?event\.key === 'ArrowRight'/);
+assert.match(app, /const \[codeShare, setCodeShare\] = useState\(50\)/);
+assert.match(app, /role="slider"/);
+assert.match(app, /onPointerMove=\{handleDividerPointerMove\}/);
+assert.match(app, /aria-valuenow=\{codeShare\}/);
+assert.doesNotMatch(app, /OrdersDashboard|DashboardShell|WawancellcompHome|previewShare|codeOpen|hidden=\{!codeOpen\}/);
 assert.match(app, /\['15\+', '06', '10\+'\]/);
 assert.match(app, /className="milestone-timeline"[\s\S]*?text\.milestones[\s\S]*?className="milestone-list"/);
 assert.match(app, /featuredProjectTitles = \[[\s\S]*?Laundry QU — Portal Pelanggan[\s\S]*?Canon-iPad Booth[\s\S]*?Laundry QU POS & Alur Operasional/);
 assert.match(app, /siteContent\[language\]/);
 assert.match(app, /sulistiawan-language/);
+assert.match(app, /function CvDownloadMenu\(\{ language, text, className = '' \}\)/);
+assert.match(app, /cvDownloadFiles\[language\]\.map/);
+assert.match(app, /https:\/\/www\.linkedin\.com\/in\/wansulistiawan/);
+assert.doesNotMatch(app, /sulistiawan-s-kom-56215b92/);
 assert.match(app, /https:\/\/www\.instagram\.com\/wansulistiawan\//);
 assert.match(styles, /\.milestone-timeline-item::after/);
-assert.match(styles, /\.website-build-demo \{ position: relative; display: grid;[\s\S]*?grid-template-columns: minmax\(0, var\(--preview-share\)\) 42px minmax\(0, var\(--code-share\)\)/);
-assert.match(styles, /\.website-build-preview \{ overflow: auto/);
-assert.match(styles, /\.build-drag-handle \{ position: relative;[\s\S]*?cursor: ew-resize/);
-assert.match(styles, /\.build-stack-flow \{ display: flex/);
-assert.match(styles, /\.build-dashboard-lower \{ display: grid/);
+assert.match(styles, /\.website-build-demo \{\s*position: relative;\s*display: block;\s*height: 690px/);
+assert.match(styles, /\.website-build-code \{\s*position: absolute;\s*z-index: 1/);
+assert.match(styles, /\.website-build-preview \{\s*position: absolute;\s*z-index: 0/);
+assert.match(styles, /clip-path: inset\(0 calc\(100% - var\(--code-share\)\) 0 0\)/);
+assert.match(styles, /\.build-drag-handle \{[\s\S]*?left: var\(--code-share\)[\s\S]*?cursor: ew-resize/);
+assert.match(styles, /\.build-company-hero-image \.build-trade-illustration/);
+assert.match(app, /function TradeIllustration\(\{ variant, label \}\)/);
+assert.match(styles, /\.build-company-projects \{ display: grid; grid-template-columns: repeat\(3, minmax\(0, 1fr\)\)/);
 assert.match(app, /setGameFocused\(\(focused\) => !focused\)/);
 assert.match(app, /game-focus-backdrop/);
 assert.match(game, /id="btnJump"/);

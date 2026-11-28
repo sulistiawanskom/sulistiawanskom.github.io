@@ -6,7 +6,9 @@ Portfolio website and project showcase for Sulistiawan, S.Kom. The site is a sta
 
 - Responsive portfolio pages, project case studies, and selected-work gallery.
 - English/Indonesian language toggle, with English as the default.
-- Full-stack dashboard preview/code split with a horizontally draggable divider, plus React, REST API, and SQL samples.
+- ATS-friendly CV downloads in English and Indonesian, with Senior Full Stack Developer and CTO / Operations Manager profiles. The selected site language controls the CV language; each CV separates Selected Work from More Work and lists project sites and repositories.
+- Colorful import-export company profile preview built progressively from React code in a continuous loop, with a cargo-ship illustration and trade-service visuals.
+- React, REST API, and SQL samples shown as an overlapping code layer above the live preview; the divider starts centered to reveal half of each layer.
 - Recognition milestones shown as a chronological horizontal timeline and a detail list.
 - Career timeline and detailed work history for Wawancellcomp and Markaz Yatim.
 - Static frontend build suitable for GitHub Pages.
@@ -39,6 +41,7 @@ scripts/
   cloudinary.test.mjs           Cloudinary helper tests
 Asset/
   dist/                         Generated frontend assets
+  documents/                    CV PDFs and their print-ready HTML sources
 ```
 
 Cloudinary code lives under `server/`, not the browser bundle. Never import the server module from `src/` or expose `CLOUDINARY_API_SECRET` to frontend code.

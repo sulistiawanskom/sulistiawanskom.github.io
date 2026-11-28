@@ -12,7 +12,6 @@ import {
 import {
   ArrowDown,
   ArrowDownRight,
-  ArrowLeft,
   ArrowRight,
   ArrowUpRight,
   Check,
@@ -57,26 +56,80 @@ const excludedProjectTitles = [
 const portfolioProjects = projects.filter(({ title }) =>
   !excludedProjectTitles.includes(title),
 );
+const cvDownloadFiles = {
+  en: [
+    {
+      profile: 'seniorFullStack',
+      href: './Asset/documents/Sulistiawan-CV-Senior-Full-Stack-Developer-EN.pdf',
+      filename: 'Sulistiawan-CV-Senior-Full-Stack-Developer-EN.pdf',
+    },
+    {
+      profile: 'technologyOperations',
+      href: './Asset/documents/Sulistiawan-CV-CTO-Operations-Manager-EN.pdf',
+      filename: 'Sulistiawan-CV-CTO-Operations-Manager-EN.pdf',
+    },
+  ],
+  id: [
+    {
+      profile: 'seniorFullStack',
+      href: './Asset/documents/Sulistiawan-CV.pdf',
+      filename: 'Sulistiawan-CV-Senior-Full-Stack-Developer-ID.pdf',
+    },
+    {
+      profile: 'technologyOperations',
+      href: './Asset/documents/Sulistiawan-CV-CTO-Operations-Manager-ID.pdf',
+      filename: 'Sulistiawan-CV-CTO-Operations-Manager-ID.pdf',
+    },
+  ],
+};
+
+function CvDownloadMenu({ language, text, className = '' }) {
+  return (
+    <details className={`cv-download-menu${className ? ` ${className}` : ''}`}>
+      <summary className="text-link cv-link">
+        {text.downloadCv}
+        <Download size={14} />
+      </summary>
+      <div className="cv-download-options">
+        <p>{text.cvProfilePicker}</p>
+        {cvDownloadFiles[language].map(({ profile, href, filename }) => (
+          <a key={profile} href={href} download={filename}>
+            {text.cvTypes[profile]}
+          </a>
+        ))}
+      </div>
+    </details>
+  );
+}
 
 function createFullStackCodeSamples(text) {
   return [
     {
       id: 'react',
       tab: text.reactTab,
-      file: 'OrdersDashboard.jsx',
+      file: 'CompanyProfile.jsx',
       layer: text.frontendLayer,
       code: [
-        "import { useOrders } from './orders';",
-        "import { DashboardShell } from './layout';",
-        '',
-        'export function OrdersDashboard() {',
-        '  const { data, isLoading } = useOrders();',
-        '',
+        'export function NusantaraTradeHome() {',
         '  return (',
-        '    <DashboardShell>',
-        '      <OrderMetrics summary={data?.summary} />',
-        '      <OrderTable rows={data?.orders} loading={isLoading} />',
-        '    </DashboardShell>',
+        '    <TradeProfile>',
+        '      <TradeNavigation />',
+        '      <TradeHero',
+        `        eyebrow="${text.companySite.heroKicker}"`,
+        `        title="${text.companySite.heroTitle}"`,
+        `        description="${text.companySite.heroDescription}"`,
+        `        ctaLabel="${text.companySite.heroAction}"`,
+        `        visual="${text.companySite.heroVisual}"`,
+        '      />',
+        '      <ServiceStrip items={services} />',
+        '      <TradeGallery>',
+        `        <TradeProject visual="${text.companySite.projects[0].visual}" />`,
+        `        <TradeProject visual="${text.companySite.projects[1].visual}" />`,
+        `        <TradeProject visual="${text.companySite.projects[2].visual}" />`,
+        '      </TradeGallery>',
+        '      <ContactBand />',
+        '      <TradeFooter />',
+        '    </TradeProfile>',
         '  );',
         '}',
       ].join('\n'),
@@ -84,13 +137,13 @@ function createFullStackCodeSamples(text) {
     {
       id: 'api',
       tab: text.apiTab,
-      file: 'orders.route.js',
+      file: 'shipments.route.js',
       layer: text.backendLayer,
       code: [
-        "router.get('/orders', requireAuth, async (req, res, next) => {",
+        "router.get('/shipments', requireAuth, async (req, res, next) => {",
         '  try {',
-        '    const orders = await orderService.list(req.user.id);',
-        '    res.json({ data: orders });',
+        '    const shipments = await tradeService.listShipments(req.user.id);',
+        '    res.json({ data: shipments });',
         '  } catch (error) {',
         '    next(error);',
         '  }',
@@ -100,19 +153,19 @@ function createFullStackCodeSamples(text) {
     {
       id: 'database',
       tab: text.databaseTab,
-      file: 'schema.sql',
+      file: 'trade-shipments.sql',
       layer: text.dataLayer,
       code: [
-        'CREATE TABLE orders (',
+        'CREATE TABLE trade_shipments (',
         '  id BIGINT PRIMARY KEY AUTO_INCREMENT,',
-        '  customer_id BIGINT NOT NULL,',
+        "  direction ENUM('import', 'export') NOT NULL,",
         '  status VARCHAR(24) NOT NULL,',
-        '  total DECIMAL(12, 2) NOT NULL,',
+        '  reference VARCHAR(32) NOT NULL UNIQUE,',
         '  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP',
         ');',
         '',
-        'CREATE INDEX idx_orders_status_created',
-        '  ON orders (status, created_at);',
+        'CREATE INDEX idx_shipments_direction_status',
+        '  ON trade_shipments (direction, status);',
       ].join('\n'),
     },
   ];
@@ -186,35 +239,114 @@ function ProjectCard({ project, index, onOpen, text, featured = false }) {
   );
 }
 
+function TradeIllustration({ variant, label }) {
+  const isShip = variant === 'cargo-ship';
+  const isDocument = variant === 'documents';
+  const viewBox = isShip ? '0 0 640 420' : '0 0 400 240';
+
+  return (
+    <svg
+      className="build-trade-illustration"
+      viewBox={viewBox}
+      role="img"
+      aria-label={label}
+      focusable="false"
+    >
+      {isShip ? (
+        <>
+          <rect width="640" height="420" fill="var(--trade-sky)" />
+          <circle cx="520" cy="82" r="44" fill="var(--trade-sun)" />
+          <path d="M0 204 115 131l93 58 112-96 151 111 80-50 89 56v86H0Z" fill="var(--trade-hill)" />
+          <path d="M0 264c75-22 136-22 212 0s137 22 213 0 139-22 215 0v156H0Z" fill="var(--trade-water)" />
+          <path d="M0 309c75-17 136-17 212 0s137 17 213 0 139-17 215 0" fill="none" stroke="var(--trade-wave)" strokeWidth="5" />
+          <path d="M0 354c75-17 136-17 212 0s137 17 213 0 139-17 215 0" fill="none" stroke="var(--trade-wave)" strokeWidth="5" opacity=".65" />
+          <path d="M63 249c45-63 111-86 177-71" fill="none" stroke="var(--trade-route)" strokeDasharray="9 10" strokeLinecap="round" strokeWidth="4" />
+          <circle cx="68" cy="247" r="8" fill="var(--trade-coral)" />
+          <circle cx="240" cy="179" r="8" fill="var(--trade-coral)" />
+          <path d="M148 214V95h9v119m-2-2 53-73 7 6-54 74m-10-60h48v8h-48m-19-33h43v8h-43" fill="none" stroke="var(--trade-crane)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="8" />
+          <path d="M222 237h68v-59h-68z" fill="var(--trade-teal)" />
+          <path d="M296 237h70v-59h-70z" fill="var(--trade-yellow)" />
+          <path d="M224 172h67v-54h-67z" fill="var(--trade-coral)" />
+          <path d="M297 172h68v-54h-68z" fill="var(--trade-blue)" />
+          <path d="M235 123v43m15-43v43m15-43v43m15-43v43m-47 20v47m16-47v47m15-47v47m16-47v47m-37-107h40m-41 64h41" fill="none" stroke="var(--trade-container-line)" strokeWidth="3" />
+          <path d="M177 239h220l-37 49H207z" fill="var(--trade-hull)" />
+          <path d="M192 251h191" stroke="var(--trade-hull-line)" strokeWidth="5" />
+          <rect x="198" y="289" width="172" height="8" rx="4" fill="var(--trade-foam)" opacity=".8" />
+        </>
+      ) : (
+        <>
+          <rect width="400" height="240" rx="16" fill={isDocument ? 'var(--trade-coral-soft)' : 'var(--trade-sky)'} />
+          <circle cx="334" cy="54" r="27" fill="var(--trade-sun)" opacity=".85" />
+          {isDocument ? (
+            <>
+              <path d="M132 34h111l42 42v126H132z" fill="var(--trade-paper)" />
+              <path d="M243 34v43h42" fill="none" stroke="var(--trade-paper-fold)" strokeLinejoin="round" strokeWidth="8" />
+              <path d="M154 102h107m-107 22h107m-107 22h72" stroke="var(--trade-doc-line)" strokeLinecap="round" strokeWidth="7" />
+              <circle cx="244" cy="174" r="17" fill="var(--trade-teal)" />
+              <path d="m237 174 5 5 10-12" fill="none" stroke="white" strokeLinecap="round" strokeLinejoin="round" strokeWidth="4" />
+            </>
+          ) : (
+            <>
+              <path d="M104 174h188l-26 34H128z" fill="var(--trade-hull)" />
+              <rect x="133" y="124" width="55" height="47" rx="3" fill="var(--trade-coral)" />
+              <rect x="193" y="124" width="54" height="47" rx="3" fill="var(--trade-yellow)" />
+              <rect x="162" y="74" width="54" height="45" rx="3" fill="var(--trade-blue)" />
+              <path d="M145 130v35m14-35v35m49-35v35m14-35v35m-47-83v33m15-33v33" stroke="var(--trade-container-line)" strokeWidth="3" />
+              <path d={variant === 'import' ? 'M83 56h35v35m-35-35 42 42' : 'M318 185h-35v-35m35 35-42-42'} fill="none" stroke="var(--trade-route)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="8" />
+            </>
+          )}
+        </>
+      )}
+    </svg>
+  );
+}
+
 function WebsiteBuildDemo({ motionEnabled, text }) {
   const [characterCount, setCharacterCount] = useState(0);
   const [run, setRun] = useState(0);
   const [activeFileId, setActiveFileId] = useState('react');
-  const [previewShare, setPreviewShare] = useState(50);
+  const [codeShare, setCodeShare] = useState(50);
   const demoRef = useRef(null);
-  const isResizing = useRef(false);
+  const isDragging = useRef(false);
   const codeSamples = createFullStackCodeSamples(text);
   const activeBuildFile = codeSamples.find(({ id }) => id === activeFileId) || codeSamples[0];
   const codeLines = activeBuildFile.code.split('\n');
-  const resizeFromPointer = (clientX) => {
+  const hasRenderedCode = (marker) => {
+    if (activeFileId !== 'react') return true;
+    const markerEnd = activeBuildFile.code.indexOf(marker) + marker.length;
+    return markerEnd >= marker.length && characterCount >= markerEnd;
+  };
+  const companySite = text.companySite;
+  const updatePreviewShare = (clientX) => {
     const bounds = demoRef.current?.getBoundingClientRect();
     if (!bounds) return;
-
-    const separatorWidth = 42;
-    const usableWidth = bounds.width - separatorWidth;
-    const nextShare = ((clientX - bounds.left - separatorWidth / 2) / usableWidth) * 100;
-    setPreviewShare(Math.min(70, Math.max(30, Math.round(nextShare))));
+    const nextShare = ((clientX - bounds.left) / bounds.width) * 100;
+    setCodeShare(Math.min(100, Math.max(0, Math.round(nextShare))));
   };
-  const handleResizeKeyDown = (event) => {
-    let adjustment = 0;
-    if (event.key === 'ArrowLeft') adjustment = -2;
-    else if (event.key === 'ArrowRight') adjustment = 2;
-    else if (event.key === 'Home') adjustment = 30 - previewShare;
-    else if (event.key === 'End') adjustment = 70 - previewShare;
+  const handleDividerKeyDown = (event) => {
+    let nextShare;
+    if (event.key === 'ArrowLeft') nextShare = codeShare - 5;
+    else if (event.key === 'ArrowRight') nextShare = codeShare + 5;
+    else if (event.key === 'Home') nextShare = 0;
+    else if (event.key === 'End') nextShare = 100;
     else return;
 
     event.preventDefault();
-    setPreviewShare((share) => Math.min(70, Math.max(30, share + adjustment)));
+    setCodeShare(Math.min(100, Math.max(0, nextShare)));
+  };
+  const handleDividerPointerDown = (event) => {
+    isDragging.current = true;
+    event.currentTarget.setPointerCapture(event.pointerId);
+    updatePreviewShare(event.clientX);
+  };
+  const handleDividerPointerMove = (event) => {
+    if (isDragging.current) updatePreviewShare(event.clientX);
+  };
+  const handleDividerPointerUp = (event) => {
+    isDragging.current = false;
+    if (event.currentTarget.hasPointerCapture(event.pointerId)) {
+      event.currentTarget.releasePointerCapture(event.pointerId);
+    }
   };
 
   useEffect(() => {
@@ -223,6 +355,7 @@ function WebsiteBuildDemo({ motionEnabled, text }) {
       return undefined;
     }
 
+    setCharacterCount(0);
     let index = 0;
     let timeoutId;
     const typeNextCharacter = () => {
@@ -247,126 +380,10 @@ function WebsiteBuildDemo({ motionEnabled, text }) {
 
   return (
     <div
-      ref={demoRef}
       className="website-build-demo"
-      style={{
-        '--preview-share': `${previewShare}fr`,
-        '--code-share': `${100 - previewShare}fr`,
-      }}
+      ref={demoRef}
+      style={{ '--code-share': `${codeShare}%` }}
     >
-      <div id="build-preview" className="website-build-preview" aria-label={text.preview}>
-        <div className="build-preview-label">
-          <span>{text.preview}</span>
-          <div className="build-preview-badges">
-            <span>{text.sampleData}</span>
-            <i>{text.livePreview}</i>
-          </div>
-        </div>
-        <div className="build-browser">
-          <div className="build-browser-bar"><span /><span /><span /><div>{text.previewAddress}</div></div>
-          <div className="build-dashboard">
-            <aside className="build-dashboard-sidebar">
-              <div className="build-dashboard-brand"><span>W.</span><strong>Wawancellcomp</strong></div>
-              <p className="build-dashboard-label">{text.buildBrand}</p>
-              <nav className="build-dashboard-nav" aria-label={text.dashboardNavigation}>
-                {text.dashboardNavigationItems.map((item, index) => (
-                  <span className={index === 0 ? 'active' : ''} key={item}>
-                    <i>{String(index + 1).padStart(2, '0')}</i>{item}
-                  </span>
-                ))}
-              </nav>
-              <div className="build-sidebar-status">
-                <i />
-                <span><strong>{text.apiOnline}</strong><small>Node.js · REST</small></span>
-              </div>
-            </aside>
-            <div className="build-dashboard-main">
-              <header className="build-dashboard-heading">
-                <div>
-                  <p>{text.buildEyebrow}</p>
-                  <h3>{text.buildTitle}</h3>
-                  <span>{text.buildSummary}</span>
-                </div>
-                <div className="build-dashboard-user"><span>SW</span><i>{text.workspace}</i></div>
-              </header>
-              <div className="build-stack-flow" aria-label={text.stackFlow}>
-                <div><i>01</i><strong>React</strong><small>{text.frontendLayer}</small></div>
-                <ArrowRight size={14} />
-                <div><i>02</i><strong>Node.js</strong><small>{text.backendLayer}</small></div>
-                <ArrowRight size={14} />
-                <div><i>03</i><strong>MySQL</strong><small>{text.dataLayer}</small></div>
-              </div>
-              <div className="build-metric-grid">
-                {text.buildMetrics.map((metric) => (
-                  <article className="build-metric-card" key={metric.label}>
-                    <span>{metric.label}</span>
-                    <strong>{metric.value}</strong>
-                    <small>{metric.detail}</small>
-                    <i className="build-metric-spark" aria-hidden="true"><b /><b /><b /><b /><b /></i>
-                  </article>
-                ))}
-              </div>
-              <div className="build-dashboard-lower">
-                <section className="build-orders-panel">
-                  <header><div><h4>{text.recentOrders}</h4><p>{text.ordersFromApi}</p></div><span>GET /api/orders</span></header>
-                  <div className="build-orders-table-wrap">
-                    <table className="build-orders-table">
-                      <thead><tr><th>{text.orderColumn}</th><th>{text.customerColumn}</th><th>{text.statusColumn}</th><th>{text.totalColumn}</th></tr></thead>
-                      <tbody>
-                        {text.buildOrders.map((order) => (
-                          <tr key={order.id}>
-                            <td><strong>{order.id}</strong></td>
-                            <td><span>{order.customer}</span><small>{order.service}</small></td>
-                            <td><i className={`build-order-status ${order.statusClass}`}>{order.status}</i></td>
-                            <td>{order.total}</td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
-                </section>
-                <aside className="build-health-panel">
-                  <h4>{text.systemHealth}</h4>
-                  <p>{text.servicesAndAccess}</p>
-                  <div><i /><span><strong>REST API</strong><small>Node.js · /api/orders</small></span><b>200</b></div>
-                  <div><i /><span><strong>MySQL</strong><small>{text.databaseConnection}</small></span><b>OK</b></div>
-                  <footer><span>{text.authLayer}</span><strong>JWT · RBAC</strong></footer>
-                </aside>
-              </div>
-            </div>
-          </div>
-        </div>
-        <p className="build-preview-caption">{text.previewCaption}</p>
-      </div>
-      <div
-        className="build-drag-handle"
-        role="separator"
-        aria-label={text.resizePanels}
-        aria-orientation="vertical"
-        aria-controls="build-preview build-code"
-        aria-valuemin={30}
-        aria-valuemax={70}
-        aria-valuenow={previewShare}
-        tabIndex={0}
-        onKeyDown={handleResizeKeyDown}
-        onPointerDown={(event) => {
-          event.preventDefault();
-          isResizing.current = true;
-          event.currentTarget.setPointerCapture(event.pointerId);
-          resizeFromPointer(event.clientX);
-        }}
-        onPointerMove={(event) => {
-          if (isResizing.current) resizeFromPointer(event.clientX);
-        }}
-        onPointerUp={() => { isResizing.current = false; }}
-        onLostPointerCapture={() => { isResizing.current = false; }}
-      >
-        <span>
-          <span className="build-drag-arrows" aria-hidden="true"><ArrowLeft size={12} /><ArrowRight size={12} /></span>
-          <i aria-hidden="true" />
-          <em className="sr-only">{text.resizePanels}</em>
-        </span>
-      </div>
       <div id="build-code" className="website-build-code" aria-label={text.codeSamples}>
         <div className="build-code-toolbar">
           <div className="build-code-tabs" role="tablist" aria-label={text.codeSamples}>
@@ -406,6 +423,118 @@ function WebsiteBuildDemo({ motionEnabled, text }) {
           })}
         </code></pre>
         <div className="build-code-status"><span><i /> {motionEnabled && characterCount < activeBuildFile.code.length ? text.writingCode : text.codeComplete}<em>{activeBuildFile.layer}</em></span><span>{Math.min(100, Math.round((characterCount / activeBuildFile.code.length) * 100))}%</span></div>
+      </div>
+      <div
+        id="build-preview"
+        className="website-build-preview"
+        aria-label={text.preview}
+      >
+        <div className="build-company-site">
+          {hasRenderedCode('<TradeNavigation') && (
+            <header className="build-company-nav">
+              <a className="build-company-brand" href="#build-company-home" aria-label={companySite.companyName}>
+                <span aria-hidden="true">NT</span><strong>{companySite.companyName}</strong>
+              </a>
+              <nav aria-label={companySite.navigationLabel}>
+                <a href="#build-company-capabilities">{companySite.capabilitiesNav}</a>
+                <a href="#build-company-work">{companySite.workNav}</a>
+                <a href="#build-company-contact">{companySite.contactNav}</a>
+              </nav>
+              <a className="build-company-nav-cta" href="#build-company-contact">{companySite.contactAction}</a>
+            </header>
+          )}
+          {hasRenderedCode('<TradeHero') && (
+            <section className="build-company-hero" id="build-company-home">
+              <div className="build-company-hero-copy">
+                {hasRenderedCode(`eyebrow="${companySite.heroKicker}"`) && (
+                  <p className="build-company-kicker">{companySite.heroKicker}</p>
+                )}
+                {hasRenderedCode(`title="${companySite.heroTitle}"`) && (
+                  <h2>{companySite.heroTitle}</h2>
+                )}
+                {hasRenderedCode(`description="${companySite.heroDescription}"`) && (
+                  <p className="build-company-description">{companySite.heroDescription}</p>
+                )}
+                {hasRenderedCode(`ctaLabel="${companySite.heroAction}"`) && (
+                  <a className="build-company-primary" href="#build-company-work">
+                    {companySite.heroAction}<ArrowDownRight size={16} aria-hidden="true" />
+                  </a>
+                )}
+              </div>
+              {hasRenderedCode(`visual="${companySite.heroVisual}"`) && (
+                <div className="build-company-hero-image">
+                  <TradeIllustration variant={companySite.heroVisual} label={companySite.heroVisualLabel} />
+                  <span>{companySite.heroVisualCaption}</span>
+                </div>
+              )}
+            </section>
+          )}
+          {hasRenderedCode('<ServiceStrip') && (
+            <section className="build-company-capabilities" id="build-company-capabilities">
+              <h3>{companySite.capabilitiesTitle}</h3>
+              <div>
+                {companySite.capabilities.map((capability, index) => (
+                  <article key={capability.title} className={`build-capability-card tone-${index + 1}`}>
+                    <span>0{index + 1}</span>
+                    <h4>{capability.title}</h4>
+                    <p>{capability.description}</p>
+                  </article>
+                ))}
+              </div>
+            </section>
+          )}
+          {hasRenderedCode('<TradeGallery>') && (
+            <section className="build-company-work" id="build-company-work">
+              <header>
+                <div><p>{companySite.workKicker}</p><h3>{companySite.workTitle}</h3></div>
+                <span>{companySite.workNote}</span>
+              </header>
+              <div className="build-company-projects">
+                {companySite.projects.map((project, index) => {
+                  return hasRenderedCode(`visual="${project.visual}"`) ? (
+                    <article className="build-company-project" key={project.title}>
+                      <div className={`build-project-image tone-${index + 1}`}>
+                        <TradeIllustration variant={project.visual} label={project.visualLabel} />
+                      </div>
+                      <p>{project.type}</p>
+                      <h4>{project.title}</h4>
+                    </article>
+                  ) : null;
+                })}
+              </div>
+            </section>
+          )}
+          {hasRenderedCode('<ContactBand') && (
+            <section className="build-company-contact" id="build-company-contact">
+              <div><p>{companySite.contactKicker}</p><h3>{companySite.contactTitle}</h3></div>
+              <a href="mailto:sulist.master@gmail.com">{companySite.contactAction}<ArrowUpRight size={16} aria-hidden="true" /></a>
+            </section>
+          )}
+          {hasRenderedCode('<TradeFooter') && (
+            <footer className="build-company-footer">
+              <strong>{companySite.companyName}</strong><span>{companySite.footerNote}</span>
+            </footer>
+          )}
+        </div>
+      </div>
+      <div
+        className="build-drag-handle"
+        role="slider"
+        aria-orientation="horizontal"
+        tabIndex={0}
+        aria-label={text.revealCode}
+        aria-controls="build-preview build-code"
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-valuenow={codeShare}
+        aria-valuetext={`${codeShare}% ${text.codeVisible}`}
+        onKeyDown={handleDividerKeyDown}
+        onPointerDown={handleDividerPointerDown}
+        onPointerMove={handleDividerPointerMove}
+        onPointerUp={handleDividerPointerUp}
+        onPointerCancel={handleDividerPointerUp}
+      >
+        <span aria-hidden="true" />
       </div>
     </div>
   );
@@ -534,7 +663,7 @@ function App() {
     featuredProjectTitles.includes(sourceTitle),
   );
   const archiveProjects = showFeaturedProjects
-    ? localizedProjects.filter(({ sourceTitle }) => !featuredProjectTitles.includes(sourceTitle))
+    ? localizedProjects
     : filteredProjects;
 
   useEffect(() => {
@@ -697,7 +826,7 @@ function App() {
               <p className="hero-intro">{text.heroIntro}</p>
               <div className="hero-actions">
                 <a className="button button-accent" href="#work">{text.exploreWork} <ArrowDownRight size={16} /></a>
-                <a className="text-link cv-link" href="./Asset/documents/Sulistiawan-CV.pdf" download>{text.downloadCv} <Download size={14} /></a>
+                <CvDownloadMenu language={language} text={text} />
               </div>
             </div>
             <ProfilePortrait text={text} />
@@ -914,7 +1043,7 @@ function App() {
                   </AnimatePresence>
                 </article>
               ))}
-              <a className="button button-outline journey-cv" href="./Asset/documents/Sulistiawan-CV.pdf" download>{text.downloadCv} <Download size={14} /></a>
+              <CvDownloadMenu className="journey-cv button-outline" language={language} text={text} />
             </div>
             <div className="journey-quote">
               <span className="quote-mark">“</span>
@@ -963,7 +1092,7 @@ function App() {
         <a className="wordmark footer-wordmark" href="https://sulistiawan.web.id/">SULISTIAWAN<span>®</span></a>
         <span className="footer-copy">{text.footer}</span>
         <div className="social-links">
-          <a href="https://www.linkedin.com/in/sulistiawan-s-kom-56215b92" target="_blank" rel="noreferrer" aria-label={text.aria.linkedin}><Linkedin size={16} /></a>
+          <a href="https://www.linkedin.com/in/wansulistiawan" target="_blank" rel="noreferrer" aria-label={text.aria.linkedin}><Linkedin size={16} /></a>
           <a href="https://github.com/wawancellcomp" target="_blank" rel="noreferrer" aria-label={text.aria.github}><Github size={16} /></a>
           <a href="https://sulistiawan.web.id/" target="_blank" rel="noreferrer" aria-label={text.aria.website}><Globe size={16} /></a>
           <a href="https://www.instagram.com/wansulistiawan/" target="_blank" rel="noreferrer" aria-label={text.aria.instagram}><Instagram size={16} /></a>

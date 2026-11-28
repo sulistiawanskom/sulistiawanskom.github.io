@@ -116,7 +116,8 @@
     "alt": "Halaman utama Laundry QU dengan informasi layanan dan pemesanan",
     "features": ["Katalog layanan & simulasi harga", "Permintaan jemput-antar", "Pelacakan nota & QR", "Akun member"],
     "links": [
-      { "label": "BUKA LAUNDRY QU", "url": "https://laundryqu.github.io/" }
+      { "label": "BUKA LAUNDRY QU", "url": "https://laundryqu.github.io/" },
+      { "label": "REPOSITORI GITHUB", "url": "https://github.com/laundryqu/laundryqu.github.io" }
     ],
     "caseStudy": {
       "challenge": "Pelanggan perlu menemukan informasi layanan dan harga, mengajukan penjemputan, lalu memeriksa status cucian tanpa harus datang ke gerai.",
@@ -133,7 +134,8 @@
     "alt": "Beranda situs Yayasan Markaz Yatim Duafa Qurani",
     "features": ["Informasi program & kegiatan", "Berita dan pengumuman", "Informasi donasi", "Akses ke layanan yayasan"],
     "links": [
-      { "label": "BUKA SITUS MARKAZ", "url": "https://wansulistiawan.github.io/markaz/" }
+      { "label": "BUKA SITUS MARKAZ", "url": "https://wansulistiawan.github.io/markaz/" },
+      { "label": "REPOSITORI GITHUB", "url": "https://github.com/wansulistiawan/markaz" }
     ],
     "caseStudy": {
       "challenge": "Informasi yayasan, program pendidikan, kegiatan sosial, dan cara berdonasi perlu mudah ditemukan oleh keluarga, relawan, serta masyarakat.",
@@ -150,7 +152,8 @@
     "alt": "Beranda Photoboothku dengan informasi layanan photobooth",
     "features": ["Paket layanan", "Galeri hasil", "Voucher", "Akun & testimoni pelanggan"],
     "links": [
-      { "label": "BUKA PHOTOBOOTHKU", "url": "https://photoboothku.github.io/" }
+      { "label": "BUKA PHOTOBOOTHKU", "url": "https://photoboothku.github.io/" },
+      { "label": "REPOSITORI GITHUB", "url": "https://github.com/photoboothku/photoboothku.github.io" }
     ],
     "caseStudy": {
       "challenge": "Calon pelanggan membutuhkan cara yang ringkas untuk memahami pilihan paket, melihat contoh hasil, dan menemukan informasi penawaran.",
@@ -167,7 +170,8 @@
     "alt": "Dasbor operasional Laundry QU POS",
     "features": ["Kasir & nota", "Tahapan pengerjaan", "Pelunasan & piutang", "Inventaris dan laporan"],
     "links": [
-      { "label": "BUKA LAUNDRY QU POS", "url": "https://laundryqu.github.io/pos.html" }
+      { "label": "BUKA LAUNDRY QU POS", "url": "https://laundryqu.github.io/pos.html" },
+      { "label": "REPOSITORI GITHUB", "url": "https://github.com/laundryqu/laundryqu.github.io" }
     ],
     "caseStudy": {
       "challenge": "Proses kasir, status cucian, pembayaran, piutang, stok, dan pelaporan merupakan kebutuhan operasional yang saling berkaitan.",
@@ -184,7 +188,8 @@
     "alt": "Dua halaman masuk portal SISFO ABM dan MTS ABM",
     "features": ["Akses berbasis akun", "Data lembaga & pegawai", "Jadwal dan kalender", "Administrasi dan laporan"],
     "links": [
-      { "label": "PORTAL SISFO ABM", "url": "https://sisfoabm.github.io/" }
+      { "label": "PORTAL SISFO ABM", "url": "https://sisfoabm.github.io/" },
+      { "label": "REPOSITORI GITHUB", "url": "https://github.com/sisfoabm/sisfoabm.github.io" }
     ],
     "caseStudy": {
       "challenge": "Administrasi yayasan dan madrasah memerlukan satu portal terstruktur untuk mengakses data dan kegiatan lembaga.",
@@ -201,7 +206,8 @@
     "alt": "Pratinjau situs Yayasan Markaz Yatim Duafa Qurani",
     "features": ["Informasi program & kegiatan", "Berita dan pengumuman", "Informasi donasi", "Layanan yayasan"],
     "links": [
-      { "label": "BUKA MARKAZYATIM.MY.ID", "url": "https://markazyatim.my.id/" }
+      { "label": "BUKA MARKAZYATIM.MY.ID", "url": "https://markazyatim.my.id/" },
+      { "label": "REPOSITORI GITHUB", "url": "https://github.com/markazyatim/markazyatim.github.io" }
     ],
     "caseStudy": {
       "challenge": "Informasi yayasan, program pendidikan, kegiatan sosial, dan cara berdonasi perlu mudah ditemukan oleh keluarga, relawan, serta masyarakat.",
@@ -218,7 +224,8 @@
     "alt": "Beranda Photoboothku sebagai identitas visual untuk portal POS dan booking",
     "features": ["Antrean booking", "Produk & jasa", "Keranjang aktif", "Ringkasan transaksi"],
     "links": [
-      { "label": "BUKA PHOTOBOOTHKU POS", "url": "https://photoboothku.github.io/pos.html" }
+      { "label": "BUKA PHOTOBOOTHKU POS", "url": "https://photoboothku.github.io/pos.html" },
+      { "label": "REPOSITORI GITHUB", "url": "https://github.com/photoboothku/photoboothku.github.io" }
     ],
     "caseStudy": {
       "challenge": "Alur booking dan transaksi Photoboothku perlu ditinjau dari satu antarmuka kasir.",
@@ -235,12 +242,49 @@
     "alt": "Beranda Photoboothku sebagai identitas visual untuk StudioPro Cetak Foto",
     "features": ["Impor dan edit foto", "Pengaturan warna dan crop", "Penyusunan multi-halaman", "Ekspor dan cetak"],
     "links": [
-      { "label": "BUKA STUDIOPRO CETAK FOTO", "url": "https://photoboothku.github.io/cetakfoto.html" }
+      { "label": "BUKA STUDIOPRO CETAK FOTO", "url": "https://photoboothku.github.io/cetakfoto.html" },
+      { "label": "REPOSITORI GITHUB", "url": "https://github.com/photoboothku/photoboothku.github.io" }
     ],
     "caseStudy": {
       "challenge": "Pengguna memerlukan alur untuk menyiapkan, mengedit, dan mencetak beberapa foto dari satu workspace.",
       "approach": "Studio menyediakan panel edit foto dan Print Studio dengan pengaturan lembar serta tata letak multi-halaman.",
       "outcome": "Halaman publik menyediakan antarmuka edit dan persiapan cetak foto."
+    }
+  },
+  {
+    "title": "MTS ABM — Portal Madrasah",
+    "category": "Sistem Informasi",
+    "role": "System Analyst & Full Stack Developer",
+    "description": "Portal publik untuk mengakses layanan administrasi dan informasi MTS ABM.",
+    "image": "./Asset/img/projects/portal-abm.webp",
+    "alt": "Halaman masuk portal MTS ABM",
+    "features": ["Akses berbasis akun", "Administrasi madrasah", "Data lembaga & pegawai", "Jadwal dan kalender"],
+    "links": [
+      { "label": "BUKA MTS ABM", "url": "https://mtsabm.github.io/" },
+      { "label": "REPOSITORI GITHUB", "url": "https://github.com/mtsabm/mtsabm.github.io" }
+    ],
+    "caseStudy": {
+      "challenge": "Halaman masuk MTS ABM menjadi gerbang akses ke layanan administrasi madrasah.",
+      "approach": "Menyediakan portal web MTS ABM yang dapat diakses melalui alamat publik.",
+      "outcome": "Pratinjau yang tersedia menampilkan halaman masuk portal. Modul setelah autentikasi tidak diklaim terbuka."
+    }
+  },
+  {
+    "title": "SJek — Ojek, SFood & SSend",
+    "category": "Layanan Digital",
+    "role": "Full Stack Developer",
+    "description": "Platform untuk memesan ojek, makanan, dan pengiriman paket bersama mitra sekitar.",
+    "image": "./Asset/img/projects/s-jek.webp",
+    "alt": "Beranda SJek dengan akses layanan ojek, makanan, dan pengiriman",
+    "features": ["Pemesanan ojek", "Pesan makanan", "Pengiriman paket", "Akun pelanggan"],
+    "links": [
+      { "label": "BUKA SJek", "url": "https://s-jek.github.io/" },
+      { "label": "REPOSITORI GITHUB", "url": "https://github.com/s-jek/s-jek.github.io" }
+    ],
+    "caseStudy": {
+      "challenge": "Pengguna memerlukan satu titik awal untuk mengakses layanan ojek, makanan, dan pengiriman.",
+      "approach": "Menyajikan kategori layanan utama dan jalur akun atau pemesanan dari satu beranda.",
+      "outcome": "Beranda SJek menautkan ke tiga layanan utama serta menyediakan alur masuk dan pendaftaran."
     }
   }
 ]
