@@ -1,0 +1,1 @@
+Account-based information system for Yayasan ABM and madrasah administration, covering institution and employee records, schedules, calendars, finance, tasks, and reporting. Internal modules require authorized access.

@@ -1,0 +1,1 @@
+Account-protected portal for MTS ABM, providing a central entry point to school administration, institutional records, schedules, and calendar workflows. Internal pages require authorized access.

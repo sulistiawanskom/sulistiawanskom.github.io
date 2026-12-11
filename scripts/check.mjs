@@ -2,392 +2,232 @@ import assert from 'node:assert/strict';
 import { access, readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { createProjectFilter } from '../src/project-search.js';
+import { implementationSamples } from '../src/data/implementation-samples.js';
+import { portfolioProfiles, resolvePortfolioProfile } from '../src/data/portfolio-profiles.js';
 import { localizeProject, siteContent } from '../src/data/site-content.js';
 
 const projects = JSON.parse(await readFile('src/data/projects.json', 'utf8'));
-const brands = JSON.parse(await readFile('src/data/brands.json', 'utf8'));
-const showcases = JSON.parse(await readFile('src/data/showcases.json', 'utf8'));
 const app = await readFile('src/app.jsx', 'utf8');
-const cvSources = await Promise.all([
-  'Asset/documents/cv.html',
-  'Asset/documents/cv-senior-full-stack-en.html',
-  'Asset/documents/cv-technology-operations-id.html',
-  'Asset/documents/cv-technology-operations-en.html',
-].map((path) => readFile(path, 'utf8')));
 const index = await readFile('index.html', 'utf8');
+const buildScript = await readFile('scripts/build.mjs', 'utf8');
+const devScript = await readFile('scripts/dev.mjs', 'utf8');
 const styles = await readFile('src/styles.css', 'utf8');
 const customDomain = (await readFile('CNAME', 'utf8')).trim();
 const game = await readFile('game.html', 'utf8');
 const filterProjects = createProjectFilter(projects);
-const levelRulesBlock = game.match(/const levelRules = \{([\s\S]*?)\n\};/)?.[1];
-assert.ok(levelRulesBlock, 'The game must declare its complete level rules.');
-const levelSpeeds = Object.fromEntries(
-  [...levelRulesBlock.matchAll(/^\s*(\d+): .*speed: ([\d.]+)/gm)]
-    .map(([, level, speed]) => [level, Number(speed)]),
-);
 
-assert.equal(projects.length, 16, 'The portfolio must retain all 16 case studies.');
+assert.equal(customDomain, 'sulistiawan.web.id');
+assert.equal(projects.length, 17, 'All public case studies and the playable project must remain available.');
 assert(projects.every((project) =>
-  project.title && project.category && project.description && project.image && project.alt &&
+  project.title && project.category && project.kind && project.description && project.image && project.alt &&
   project.features.length && project.links.length &&
   project.caseStudy.challenge && project.caseStudy.approach && project.caseStudy.outcome,
 ));
-assert(
-  projects.some(({ title }) => title === 'Sistem Informasi Manajemen Markaz Yatim') &&
-  projects.some(({ title }) => title === 'Dashboard Monitoring Program & KPI'),
-  'The restored public case studies must remain in the portfolio.',
-);
-assert(!projects.some(({ title }) => title.includes('Pixel Ninja')), 'The game must have its own section, not a project card.');
-assert(brands.length >= 5, 'The brand rail needs at least 5 entries.');
-assert(showcases.every(({ title, alt, image }) => title && alt && image));
-const websiteProjects = projects.filter(({ links }) =>
-  links.some(({ url }) => !url.startsWith('https://github.com/')),
-);
-assert(
-  websiteProjects.every(({ links }) =>
-    links.length === 2 && links[1].url.startsWith('https://github.com/'),
-  ),
-  'Every website project must include its GitHub repository.',
-);
-assert(
-  websiteProjects.every((project) =>
-    localizeProject(project, 'en').links[1].label === 'GITHUB REPOSITORY',
-  ),
-  'Repository links must be labeled in English.',
-);
 assert.deepEqual(
-  websiteProjects.map(({ title }) => title),
-  [
-    'Laundry QU — Portal Pelanggan',
-    'Yayasan Markaz Yatim Duafa Qurani',
-    'Canon-iPad Booth',
-    'Laundry QU POS & Alur Operasional',
-    'Portal Informasi Yayasan & Madrasah ABM',
-    'MarkazYatim.my.id',
-    'Photoboothku POS & Booking',
-    'Photoboothku StudioPro Cetak Foto',
-    'MTS ABM — Portal Madrasah',
-    'SJek — Ojek, SFood & SSend',
-  ],
-  'All public website projects must remain available.',
+  new Set(projects.map(({ kind }) => kind)),
+  new Set(['production', 'internal', 'concept', 'interactiveDemo']),
 );
-const excludedProjectTitles = [
-  'Sistem Informasi Manajemen Markaz Yatim',
-  'Wawancellcomp Enterprise POS & Inventory',
-  'Portal Operasional & Evaluasi Lintas Divisi',
-  'RESTful API Gateway & Authentication Service',
-  'Sistem Akademik & Arsip Digital',
-  'Dashboard Monitoring Program & KPI',
-];
-const featuredProjectTitles = [
-  'Laundry QU — Portal Pelanggan',
-  'Canon-iPad Booth',
-  'Laundry QU POS & Alur Operasional',
-];
-const displayedProjects = projects.filter(({ title }) =>
-  !excludedProjectTitles.includes(title),
-);
-assert.equal(displayedProjects.length, 10, 'The portfolio must display 10 website projects.');
-const archiveProjects = displayedProjects;
-assert.equal(archiveProjects.length, 10, 'The project archive must show all 10 website projects.');
-assert.deepEqual(
-  new Set(archiveProjects.flatMap(({ links }) =>
-    links.map(({ url }) => url).filter((url) => !url.startsWith('https://github.com/')),
-  )),
-  new Set([
-    'https://laundryqu.github.io/',
-    'https://photoboothku.github.io/',
-    'https://laundryqu.github.io/pos.html',
-    'https://wansulistiawan.github.io/markaz/',
-    'https://sisfoabm.github.io/',
-    'https://markazyatim.my.id/',
-    'https://photoboothku.github.io/pos.html',
-    'https://photoboothku.github.io/cetakfoto.html',
-    'https://mtsabm.github.io/',
-    'https://s-jek.github.io/',
-  ]),
-  'The archive must contain all requested website URLs.',
-);
-const projectImages = projects.map(({ image }) => image);
-assert(projectImages.every((image) => image.endsWith('.webp')), 'Project screenshots must use WebP.');
 await Promise.all(
-  projectImages.map((image) => access(resolve(image.replace(/^\.\//, '')))),
+  projects.map(({ image }) => access(resolve(image.replace(/^\.\//, '')))),
 );
-const projectLinks = projects.flatMap(({ links }) => links.map(({ url }) => url));
-assert.equal(projectLinks.length, 26, 'All project website and repository links must remain available.');
-assert.deepEqual(
-  new Set(projectLinks),
-  new Set([
-    'https://github.com/wawancellcomp',
-    'https://laundryqu.github.io/',
-    'https://github.com/laundryqu/laundryqu.github.io',
-    'https://wansulistiawan.github.io/markaz/',
-    'https://github.com/wansulistiawan/markaz',
-    'https://photoboothku.github.io/',
-    'https://github.com/photoboothku/photoboothku.github.io',
-    'https://laundryqu.github.io/pos.html',
-    'https://sisfoabm.github.io/',
-    'https://github.com/sisfoabm/sisfoabm.github.io',
-    'https://markazyatim.my.id/',
-    'https://github.com/markazyatim/markazyatim.github.io',
-    'https://photoboothku.github.io/pos.html',
-    'https://photoboothku.github.io/cetakfoto.html',
-    'https://mtsabm.github.io/',
-    'https://github.com/mtsabm/mtsabm.github.io',
-    'https://s-jek.github.io/',
-    'https://github.com/s-jek/s-jek.github.io',
-  ]),
-);
-const cvProjectLinks = [
-  'https://laundryqu.github.io/',
-  'https://laundryqu.github.io/pos.html',
-  'https://photoboothku.github.io/',
-  'https://wansulistiawan.github.io/markaz/',
-  'https://sisfoabm.github.io/',
-  'https://mtsabm.github.io/',
-  'https://markazyatim.my.id/',
-  'https://photoboothku.github.io/pos.html',
-  'https://photoboothku.github.io/cetakfoto.html',
-  'https://sjek.github.io/',
+
+const pixelNinja = projects.find(({ title }) => title === 'Pixel Ninja: The Last Seal');
+assert.equal(pixelNinja.kind, 'interactiveDemo');
+assert.equal(pixelNinja.number, '01.3');
+assert(pixelNinja.links.some(({ url }) => url === './game.html'));
+assert(!app.includes('game-section'), 'Pixel Ninja must be in the project archive, not a standalone section.');
+assert.match(app, /project\.number \|\| String\(index \+ 1\)/);
+
+const expectedProjectRepos = [
   'https://github.com/laundryqu/laundryqu.github.io',
-  'https://github.com/photoboothku/photoboothku.github.io',
   'https://github.com/wansulistiawan/markaz',
   'https://github.com/sisfoabm/sisfoabm.github.io',
-  'https://github.com/mtsabm/mtsabm.github.io',
   'https://github.com/markazyatim/markazyatim.github.io',
-  'https://github.com/sjek/sjek.github.io',
+  'https://github.com/mtsabm/mtsabm.github.io',
+  'https://github.com/photoboothku/photoboothku.github.io',
+  'https://github.com/s-jek/s-jek.github.io',
 ];
-for (const cvSource of cvSources) {
-  assert.match(cvSource, /<h2>More Work<\/h2>|<h2>Proyek Lainnya \(More Work\)<\/h2>/);
-  assert.match(cvSource, /https:\/\/www\.linkedin\.com\/in\/wansulistiawan/);
-  assert(cvProjectLinks.every((url) => cvSource.includes(url)), 'Each CV must include all website and repository links.');
+const repoLinks = new Set(projects.flatMap(({ links }) =>
+  links.map(({ url }) => url).filter((url) => url.startsWith('https://github.com/')),
+));
+for (const repo of expectedProjectRepos) assert(repoLinks.has(repo), `Missing project repository: ${repo}`);
+
+for (const title of [
+  'MarkazYatim.my.id',
+  'Laundry QU POS & Alur Operasional',
+  'Photoboothku StudioPro Cetak Foto',
+]) {
+  const project = projects.find((item) => item.title === title);
+  assert(project.technical?.en?.architecture && project.technical?.id?.architecture);
+  assert(project.technical.en.decisions && project.technical.en.limitations && project.technical.en.contribution);
+  assert(project.technical.id.decisions && project.technical.id.limitations && project.technical.id.contribution);
 }
-await access(resolve('Asset/img/sulistiawan.webp'));
-await Promise.all([
-  'Sulistiawan-CV.pdf',
-  'Sulistiawan-CV-Senior-Full-Stack-Developer-EN.pdf',
-  'Sulistiawan-CV-CTO-Operations-Manager-ID.pdf',
-  'Sulistiawan-CV-CTO-Operations-Manager-EN.pdf',
-  'cv.html',
-  'cv-senior-full-stack-en.html',
-  'cv-technology-operations-id.html',
-  'cv-technology-operations-en.html',
-].map((filename) => access(resolve(`Asset/documents/${filename}`))));
-await access(resolve('game.html'));
-await access(resolve('Asset/img/projects/pixel-ninja.webp'));
-for (const language of ['en', 'id']) {
-  assert(siteContent[language].cvProfilePicker);
-  assert(siteContent[language].cvTypes.seniorFullStack);
-  assert(siteContent[language].cvTypes.technologyOperations);
-  const companySite = siteContent[language].companySite;
-  assert(companySite.companyName && companySite.heroTitle && companySite.heroDescription);
-  assert.equal(companySite.heroVisual, 'cargo-ship');
-  assert.equal(companySite.capabilities.length, 3);
-  assert.equal(companySite.projects.length, 3);
-  assert.deepEqual(
-    companySite.projects.map(({ visual }) => visual),
-    ['import', 'export', 'documents'],
+
+for (const [profileId, profile] of Object.entries(portfolioProfiles)) {
+  assert.equal(resolvePortfolioProfile(profile.path), profileId);
+  assert(profile.seo.title && profile.seo.description && profile.seo.imageAlt);
+  assert(profile.featuredProjectTitles.length === 3);
+  assert(profile.cvFiles.en.href.endsWith('.docx'));
+  assert(profile.cvFiles.id.href.endsWith('.docx'));
+  await Promise.all([
+    access(resolve(profile.cvFiles.en.href.replace(/^\.\//, ''))),
+    access(resolve(profile.cvFiles.id.href.replace(/^\.\//, ''))),
+  ]);
+  if (profile.projectTitles) {
+    assert(profile.projectTitles.every((title) => projects.some((project) => project.title === title)));
+  }
+  assert.equal(
+    projects.filter((project) => !profile.projectTitles || profile.projectTitles.includes(project.title)).length,
+    projects.length,
+    `${profileId} must retain every portfolio project.`,
   );
+  assert.equal(Object.keys(profile.projectRoles).length, projects.length);
 }
-assert.equal(customDomain, 'sulistiawan.web.id');
-assert.match(index, /<html lang="en">/);
-assert.match(index, /<link rel="canonical" href="https:\/\/sulistiawan\.web\.id\/"/);
-assert.match(index, /Sulistiawan, S\.Kom\./);
-assert.doesNotMatch(index, /B\.Comp\.Sc\./);
-assert.deepEqual(siteContent.en.nav, {
-  work: 'Work',
-  game: 'Game',
-  about: 'About',
-  journey: 'Journey',
-  contact: 'Contact',
-});
-assert(siteContent.en.skills.includes('Virtual Assistant (VA)'));
-assert(siteContent.id.skills.includes('Virtual Assistant (VA)'));
-assert.match(siteContent.en.heroIntro, /Sulistiawan, S\.Kom\./);
-assert.equal(siteContent.en.degree, 'S.Kom. · Bachelor of Computer Systems (S.Kom.)');
-assert.doesNotMatch(JSON.stringify(siteContent.en), /B\.Comp\.Sc\.|three employees/i);
-assert.doesNotMatch(JSON.stringify(siteContent.id), /tiga orang karyawan/i);
-assert.equal(siteContent.en.experience.length, 6);
-assert.equal(siteContent.id.experience.length, 6);
-assert.deepEqual(
-  siteContent.en.experience.map(({ date, title, workMode }) => `${date} ${title} ${workMode}`),
+assert.equal(
+  portfolioProfiles['technical-va'].featuredProjectTitles.join('|'),
   [
-    '2024—2026 General Manager Hybrid',
-    '2019—2024 IT Division Manager Part-time · hybrid (on-site and remote)',
-    '2011—2019 IT Division Staff Full-time',
-    '2024—2026 Head of Children’s Home (equivalent to GM) Hybrid',
-    '2023—2024 Operations Manager Full-time',
-    '2020—2023 Head of Caregivers Full-time',
-  ],
+    'MarkazYatim.my.id',
+    'WAWANCELLCOMP — Offline-First POS & Inventory',
+    'Laundry QU — Portal Pelanggan',
+  ].join('|'),
 );
-assert.deepEqual(
-  siteContent.id.experience.map(({ date, title, workMode }) => `${date} ${title} ${workMode}`),
-  [
-    '2024—2026 General Manager Hybrid',
-    '2019—2024 Manajer Divisi IT Paruh waktu · hybrid (on-site dan remote)',
-    '2011—2019 Staf Divisi IT Penuh waktu',
-    '2024—2026 Kepala Rumah Anak Yatim (setara GM) Hybrid',
-    '2023—2024 Manajer Operasional Penuh waktu',
-    '2020—2023 Kepala Pengasuh Penuh waktu',
-  ],
-);
-assert.equal(
-  localizeProject(projects.find(({ title }) => title === 'Canon-iPad Booth'), 'en').title,
-  'Canon-iPad Booth — Photobooth Website',
-);
-assert.equal(
-  localizeProject(projects.find(({ title }) => title === 'Canon-iPad Booth'), 'id').title,
-  'Canon-iPad Booth',
-);
-assert.equal(
-  localizeProject(projects.find(({ title }) => title === 'Photoboothku POS & Booking'), 'en').title,
-  'Photoboothku POS & Booking',
-);
-assert.equal(
-  localizeProject(projects.find(({ title }) => title === 'Photoboothku StudioPro Cetak Foto'), 'en').title,
-  'Photoboothku StudioPro Photo & Print',
-);
-assert.equal(
-  localizeProject(projects.find(({ title }) => title === 'MTS ABM — Portal Madrasah'), 'en').links[1].label,
-  'GITHUB REPOSITORY',
-);
-assert.equal(
-  localizeProject(projects.find(({ title }) => title === 'SJek — Ojek, SFood & SSend'), 'en').links[0].label,
-  'VISIT SJEK',
-);
-assert.match(app, /const archiveProjects = showFeaturedProjects\s*\?\s*localizedProjects\s*:\s*filteredProjects;/);
-assert.match(app, /className=\{`game-section section-wrap\$\{gameFocused/);
-assert.match(app, /<iframe[\s\S]*?src="\.\/game\.html\?embed=portfolio"/);
-assert.match(app, /title=\{text\.gameTitle\}/);
-assert.match(app, /className="game-cover-launch"[\s\S]*?setGameStarted\(true\)/);
-assert.match(app, /\{gameStarted && <p className="game-controls">/);
-assert.match(app, /WebsiteBuildDemo motionEnabled=\{motionEnabled\} text=\{text\}/);
-assert.match(app, /function createFullStackCodeSamples\(text\)/);
-assert.match(app, /file: 'CompanyProfile\.jsx'/);
-assert.match(app, /file: 'shipments\.route\.js'/);
-assert.match(app, /file: 'trade-shipments\.sql'/);
-assert.match(app, /<TradeProfile>/);
-assert.match(app, /<TradeNavigation \/>/);
-assert.match(app, /<TradeHero/);
-assert.match(app, /<ServiceStrip/);
-assert.match(app, /<TradeGallery>/);
-assert.match(app, /<ContactBand \/>/);
-assert.match(app, /hasRenderedCode\('<TradeNavigation'\)/);
-assert.match(app, /hasRenderedCode\('<TradeGallery>'\)/);
-assert.match(app, /if \(index >= activeBuildFile\.code\.length\) \{\s*index = 0;\s*setCharacterCount\(0\);\s*timeoutId = window\.setTimeout\(typeNextCharacter, 650\);/);
-assert.match(app, /role="tablist" aria-label=\{text\.codeSamples\}/);
-assert.match(app, /const excludedProjectTitles = \[[\s\S]*?Sistem Informasi Manajemen Markaz Yatim[\s\S]*?Wawancellcomp Enterprise POS & Inventory[\s\S]*?Portal Operasional & Evaluasi Lintas Divisi[\s\S]*?RESTful API Gateway & Authentication Service[\s\S]*?Sistem Akademik & Arsip Digital[\s\S]*?Dashboard Monitoring Program & KPI[\s\S]*?\];/);
-assert.match(app, /const portfolioProjects = projects\.filter\(\(\{ title \}\) =>\s*!excludedProjectTitles\.includes\(title\),?\s*\);/);
-assert.match(app, /const \[codeShare, setCodeShare\] = useState\(50\)/);
-assert.match(app, /role="slider"/);
-assert.match(app, /onPointerMove=\{handleDividerPointerMove\}/);
-assert.match(app, /aria-valuenow=\{codeShare\}/);
-assert.doesNotMatch(app, /OrdersDashboard|DashboardShell|WawancellcompHome|previewShare|codeOpen|hidden=\{!codeOpen\}/);
-assert.match(app, /\['15\+', '06', '10\+'\]/);
-assert.match(app, /className="milestone-timeline"[\s\S]*?text\.milestones[\s\S]*?className="milestone-list"/);
-assert.match(app, /featuredProjectTitles = \[[\s\S]*?Laundry QU — Portal Pelanggan[\s\S]*?Canon-iPad Booth[\s\S]*?Laundry QU POS & Alur Operasional/);
-assert.match(app, /siteContent\[language\]/);
-assert.match(app, /sulistiawan-language/);
-assert.match(app, /function CvDownloadMenu\(\{ language, text, className = '' \}\)/);
-assert.match(app, /cvDownloadFiles\[language\]\.map/);
-assert.match(app, /https:\/\/www\.linkedin\.com\/in\/wansulistiawan/);
-assert.doesNotMatch(app, /sulistiawan-s-kom-56215b92/);
-assert.match(app, /https:\/\/www\.instagram\.com\/wansulistiawan\//);
-assert.match(styles, /\.milestone-timeline-item::after/);
-assert.match(styles, /\.website-build-demo \{\s*position: relative;\s*display: block;\s*height: 690px/);
-assert.match(styles, /\.website-build-code \{\s*position: absolute;\s*z-index: 1/);
-assert.match(styles, /\.website-build-preview \{\s*position: absolute;\s*z-index: 0/);
-assert.match(styles, /clip-path: inset\(0 calc\(100% - var\(--code-share\)\) 0 0\)/);
-assert.match(styles, /\.build-drag-handle \{[\s\S]*?left: var\(--code-share\)[\s\S]*?cursor: ew-resize/);
-assert.match(styles, /\.build-company-hero-image \.build-trade-illustration/);
-assert.match(app, /function TradeIllustration\(\{ variant, label \}\)/);
-assert.match(styles, /\.build-company-projects \{ display: grid; grid-template-columns: repeat\(3, minmax\(0, 1fr\)\)/);
-assert.match(app, /setGameFocused\(\(focused\) => !focused\)/);
-assert.match(app, /game-focus-backdrop/);
+for (const title of portfolioProfiles['technical-va'].featuredProjectTitles) {
+  const override = portfolioProfiles['technical-va'].caseStudyOverrides[title];
+  assert(override?.en?.challenge && override.en.approach && override.en.outcome);
+  assert(override?.id?.challenge && override.id.approach && override.id.outcome);
+}
+assert.equal(resolvePortfolioProfile('/full-stack/'), 'full-stack');
+assert.equal(resolvePortfolioProfile('/technical-va/'), 'technical-va');
+assert.equal(portfolioProfiles['technical-va'].cvFiles.en.profile, 'technicalVirtualAssistant');
+assert.equal(portfolioProfiles['full-stack'].cvFiles.en.profile, 'fullStackDeveloper');
+assert(portfolioProfiles['full-stack'].content.en.skills.includes('REST APIs · JSON · Webhooks'));
+assert(portfolioProfiles['full-stack'].content.id.skills.includes('REST API · JSON · Webhook'));
+const markazCaseStudy = projects.find(({ title }) => title === 'MarkazYatim.my.id');
+for (const language of ['en', 'id']) {
+  assert(localizeProject(markazCaseStudy, language).technical.architecture);
+}
+
+for (const language of ['en', 'id']) {
+  const milestones = siteContent[language].milestones;
+  assert.equal(milestones.length, 9);
+  assert(milestones.every(({ year, tableDate, durationMonths, timelineTitle }) =>
+    /^\d{4}$/.test(year) && tableDate && durationMonths > 0 && timelineTitle,
+  ));
+  assert.equal(new Set(milestones.filter(({ year }) => year === '2020').map(({ year }) => year)).size, 1);
+  assert.equal(milestones.find(({ tableDate }) => tableDate.includes('2012')).durationMonths, 36);
+  assert.equal(milestones.find(({ tableDate }) => tableDate.includes('2012')).durationNote, language === 'en' ? '6 semesters' : '6 semester');
+  assert.equal(milestones.find(({ year }) => year === '2026').durationMonths, 18);
+  assert.equal(milestones.find(({ year }) => year === '2026').durationNote, language === 'en' ? '3 semesters' : '3 semester');
+  assert(siteContent[language].milestoneTableTitle);
+}
+assert.match(app, /groupedMilestones\.map/);
+assert.match(app, /<span className="milestone-year">\{item\.tableDate\}/);
+assert.match(app, /<strong>\{item\.durationMonths\}<\/strong>/);
+assert.match(app, /<details className="milestone-description">/);
+assert.match(styles, /\.milestone-timeline \{[^}]*grid-template-columns: repeat\(7, minmax\(0, 1fr\)\)/);
+assert.doesNotMatch(styles, /\.milestone-timeline \{ grid-template-columns: repeat\([23],/);
+assert.doesNotMatch(app, /portfolio-value|valueSummary|otherProfile|profile-switch-link/);
+assert.match(app, /role: profile\.projectRoles\?\.\[project\.title\]\?\.\[language\] \|\| localized\.role/);
+assert.match(app, /className="project-card-role"/);
+assert.match(app, /text\.valueImpact/);
+assert.match(app, /className=\{`project-kind kind-\$\{project\.kind\}`\}/);
+assert.match(styles, /\.technical-summary-grid article > p \{[^}]*font-family: var\(--body\)/);
+
+assert.match(index, /<link rel="canonical"/);
+assert.match(index, /property="og:title"/);
+assert.match(index, /property="og:description"/);
+assert.match(index, /property="og:image" content="https:\/\/sulistiawan\.web\.id\/Asset\/img\/social-preview\.jpg"/);
+assert.match(index, /property="og:image:width" content="1200"/);
+assert.match(index, /property="og:image:height" content="630"/);
+assert.match(index, /name="twitter:card" content="summary_large_image"/);
+assert.match(index, /name="twitter:image"/);
+assert.match(buildScript, /profileId === 'technical-va' \? 'technical-va' : 'full-stack'/);
+assert.match(buildScript, /writeFile\(`\$\{routeDirectory\}\/index\.html`/);
+assert.match(buildScript, /property="og:url"/);
+assert.match(buildScript, /writeFile\('\.nojekyll', ''\)/);
+await access(resolve('.nojekyll'));
+await access(resolve('404.html'));
+for (const [profileId, profile] of Object.entries(portfolioProfiles)) {
+  const routeHtml = await readFile(`${profileId}/index.html`, 'utf8');
+  assert(routeHtml.includes(`<title>${profile.seo.title.replaceAll('&', '&amp;')}</title>`));
+  assert(routeHtml.includes('<base href="/" />'));
+}
+assert.match(devScript, /process\.env\.PORT \|\| 4173/);
+assert(devScript.includes("'.webp': 'image/webp'"));
+assert.match(devScript, /process\.argv\.includes\('--no-build'\)/);
+await access(resolve('Asset/img/social-preview.jpg'));
+await access(resolve('Asset/documents/Portfolio-Case-Studies-EN-ID.docx'));
+await access(resolve('robots.txt'));
+await access(resolve('sitemap.xml'));
+
+assert.match(app, /language === 'en' \? text\.sendEmail : text\.sendWhatsApp/);
+assert.match(app, /mailto:me@sulistiawan\.web\.id\?subject=/);
+assert.match(app, /wa\.me\/6285261804096/);
+assert.match(app, /if \(language === 'en'\)[\s\S]*?mailto:me@sulistiawan\.web\.id[\s\S]*?return;[\s\S]*?wa\.me\/6285261804096/);
+assert.match(app, /profile\.path/);
+assert.match(app, /const \[language, setLanguage\] = useState\('en'\)/);
+assert.doesNotMatch(app, /getItem\('sulistiawan-language'\)/);
+assert.match(app, /text\.cvTypes\[resume\.profile\]/);
+assert.match(app, /meta\[name="twitter:title"\]/);
+assert.match(app, /meta\[property="og:url"\]/);
+
+assert.equal(implementationSamples.length, 2);
+assert(implementationSamples.every(({ file, sourceUrl, code }) =>
+  file && sourceUrl.startsWith('https://github.com/') && code.includes('\n'),
+));
+assert.equal(siteContent.en.codeSamples, 'Reviewable implementation excerpts');
+assert.match(app, /href=\{sample\.sourceUrl\}/);
+assert.match(app, /stageMarkers/);
+assert.match(app, /characterCount >= markerIndex \+ marker\.length/);
+assert.match(app, /isStageVisible\(`project\$\{index\}`\)/);
+assert.match(app, /function ImplementationSamples\(\{ text \}\)/);
+assert.doesNotMatch(app, /<details className="implementation-sample" key=\{sample\.id\} open=/);
+assert.doesNotMatch(app, /hasRenderedCode/);
+assert.match(app, /setVisibleCount\(projects\.length\)/);
+
+for (const repository of [
+  'laundryqu_laundryqu.github.io',
+  'wansulistiawan_markaz',
+  'sisfoabm_sisfoabm.github.io',
+  'markazyatim_markazyatim.github.io',
+  'mtsabm_mtsabm.github.io',
+  'photoboothku_photoboothku.github.io',
+  's-jek_s-jek.github.io',
+]) {
+  await access(resolve(`repository-readmes/${repository}/README.md`));
+  await access(resolve(`repository-readmes/${repository}/ABOUT.txt`));
+}
+
 assert.match(game, /id="btnJump"/);
-assert.match(game, /id="btnJumpAction"/);
 assert.match(game, /id="btnCrouch"/);
 assert.match(game, /id="btnSlash"/);
 assert.match(game, /id="btnThrow"/);
-assert.match(game, /id="btnGun"/);
 assert.match(game, /id="btnFullscreen"/);
-assert.match(game, /requestFullscreen\(\{ navigationUI: 'hide' \}\)/);
-assert.match(game, /screen\.orientation\.lock\('landscape'\)/);
-assert.match(game, /aria-label="Physical keyboard controls"/);
-assert.match(game, /<kbd>SPACE<\/kbd>/);
-assert.match(game, /<kbd>SHIFT<\/kbd>/);
-assert.match(game, /<kbd>F<\/kbd> Fullscreen/);
-assert.match(game, /id="levelSplash"/);
-assert.match(game, /performance\.now\(\) \+ 2000/);
-assert.match(game, /id="chakraChoiceScreen"/);
-assert.match(game, /data-element="LIGHTNING"/);
-assert.match(game, /pixel-ninja:request-focus/);
-assert.match(game, /pixel-ninja:exit-focus/);
-assert.match(game, /class="gamepad-container" role="group" aria-label="Virtual game controller"/);
-assert.match(game, /class="btn-pad pad-face btn-slash"/);
 assert.match(game, /id="resultScreen"/);
-assert.match(game, /resultScreen\.hidden = false/);
-assert.match(game, /id="resultPlayer"/);
-assert.match(game, /id="resultScore"/);
-assert.match(game, /shareScoreButton\.addEventListener\('click'/);
-assert.match(game, /navigator\.canShare\(\{ files: \[file\] \}\)/);
-assert.match(game, /shareWhatsApp/);
-assert.match(game, /shareFacebook/);
-assert.match(game, /id="downloadScoreCard"/);
-assert.match(game, /card\.toBlob/);
-assert.match(game, /getBossSurvivalPoints\(level\)/);
-assert.match(game, /function escapeBoss\(\)[\s\S]*?completeBoss\(false\)/);
-assert.match(game, /if \(this\.level <= 2\)[\s\S]*?SMALL_SHURIKEN/);
-assert.match(game, /this\.canThrow = bossLevel >= 2/);
-assert.match(game, /gameButtons\.slash\.disabled = bossLevel < 2/);
-assert.match(game, /gameButtons\.kunai\.disabled = bossLevel < 3/);
-assert.match(game, /gameButtons\.gun\.disabled = bossLevel < 4/);
-assert.match(game, /gameButtons\.kawarimi\.disabled = bossLevel < 9/);
-assert.match(game, /gameButtons\.fireJutsu\.disabled = bossLevel < 11/);
-assert.match(game, /Double jump and long overhead platforms/);
-assert.match(game, /bossLevel === 10\) chakraArmor = 3/);
-assert.match(game, /bossLevel === 11 && !selectedElement/);
-assert.match(game, /bossLevel >= 12 && droneDisabledTimer <= 0/);
-assert.match(game, /bossLevel >= 14\) this\.drawHorse/);
-assert.match(game, /getBossSurvivalPoints\(level\)[\s\S]*?if \(level === 2\) return 320/);
-assert.match(game, /if \(bossLevel >= 11 && chakraCharges < MAX_CHAKRA\)/);
-assert.match(game, /up to eight/);
-assert.deepEqual(levelSpeeds, {
-  1: 1,
-  2: 1.5,
-  3: 2,
-  4: 2.5,
-  5: 2.5,
-  6: 3,
-  7: 3.5,
-  8: 3.5,
-  9: 4,
-  10: 4.5,
-  11: 4.5,
-  12: 5,
-  13: 5.5,
-  14: 5.5,
-  15: 5.5,
-}, 'Level speed progression must match the revised workbook.');
-assert.match(game, /chapterIndex = Math\.min\(bossLevel - 1, missionChapters\.length - 1\)/);
-assert.match(game, /this\.jumpRequested/);
-assert.match(app, /event\.source !== gameFrameRef\.current\?\.contentWindow/);
-assert.match(app, /pixel-ninja:focus/);
-assert.match(app, /pixel-ninja:exit-focus/);
+assert.match(game, /pixel-ninja:request-focus/);
+
 assert.deepEqual(filterProjects('Semua', ''), projects, 'An empty search must return every project.');
+assert(projects[0].links.some(({ url }) => url === 'https://erp.markazyatim.my.id/'));
+assert(projects[1].links.some(({ url }) => url === 'https://photobooth.wawancellcomp.my.id/pos.html'));
+assert.equal(siteContent.en.capabilities.length, 3);
+assert.equal(siteContent.id.capabilities.length, 3);
+assert(siteContent.en.capabilities.every(({ title, description, tools, outputs }) =>
+  title && description && tools.length && outputs,
+));
+assert(siteContent.id.capabilities.every(({ title, description, tools, outputs }) =>
+  title && description && tools.length && outputs,
+));
+assert(siteContent.en.metricDisclosure.includes('baselines'));
+assert(siteContent.id.metricDisclosure.includes('baseline'));
+assert.match(app, /profile\.caseStudyOverrides\?\.\[project\.title\]\?\.\[language\]/);
+assert.match(app, /className="capability-section section-wrap"/);
+assert.match(app, /archiveGroups\.map/);
+assert.match(app, /text\.metricDisclosureLabel/);
+assert.match(app, /item\.highlights\.map/);
 assert.equal(
   filterProjects('Layanan Digital', ' SIMULASI HARGA ').length,
   1,
   'Search must include project features and combine with category filters.',
 );
-assert.equal(
-  filterProjects('Sistem Informasi', 'dashboard').length,
-  1,
-  'Search must include verified case-study content.',
-);
-assert.equal(
-  filterProjects('Operasional', 'lintas divisi').length,
-  1,
-  'Search must include restored case-study content and combine with category filters.',
-);
-console.log('Portfolio data checks passed.');
+
+console.log('Portfolio data and profile checks passed.');

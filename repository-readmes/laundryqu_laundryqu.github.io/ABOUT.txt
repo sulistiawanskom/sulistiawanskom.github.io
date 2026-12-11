@@ -1,0 +1,1 @@
+Laundry QU customer portal and connected 10-module operations workspace. Includes service and price discovery, pickup requests, order tracking, OSRM routing, loyalty tiers, PDF receipts, and staff workflows for orders, payments, inventory, and reporting.

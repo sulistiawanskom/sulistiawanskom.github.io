@@ -1,124 +1,101 @@
-# Sulistiawan Full Stack Portfolio
+# Sulistiawan — Professional Portfolio
 
-Portfolio website and project showcase for Sulistiawan, S.Kom. The site is a static React application bundled with esbuild and published separately from its optional Node.js backend.
+Two focused portfolio experiences for **Sulistiawan**: Technical VA / Operations and Full Stack Developer. Each profile has its own projects, resume, search metadata, and share-preview tags.
 
-## Features
+**Live:** [sulistiawan.web.id](https://sulistiawan.web.id) · [Technical VA / Operations](https://sulistiawan.web.id/technical-va/) · [Full Stack Developer](https://sulistiawan.web.id/full-stack/)
 
-- Responsive portfolio pages, project case studies, and selected-work gallery.
-- English/Indonesian language toggle, with English as the default.
-- ATS-friendly CV downloads in English and Indonesian, with Senior Full Stack Developer and CTO / Operations Manager profiles. The selected site language controls the CV language; each CV separates Selected Work from More Work and lists project sites and repositories.
-- Colorful import-export company profile preview built progressively from React code in a continuous loop, with a cargo-ship illustration and trade-service visuals.
-- React, REST API, and SQL samples shown as an overlapping code layer above the live preview; the divider starts centered to reveal half of each layer.
-- Recognition milestones shown as a chronological horizontal timeline and a detail list.
-- Career timeline and detailed work history for Wawancellcomp and Markaz Yatim.
-- Static frontend build suitable for GitHub Pages.
-- Server-only Cloudinary module for image uploads and optimized delivery URLs.
-- Minimal backend health endpoint at `GET /api/health`.
+## Highlights
 
-The Cloudinary module is a foundation for future project features. It does not add a public upload endpoint or a browser upload screen. Those should be implemented with the target project's authentication, authorization, file limits, and deployment configuration.
+- Separate career paths with profile-specific summaries, selected work, experience, skills, and DOCX resumes.
+- Project case studies labeled as production, internal, concept, or interactive demo.
+- A Technical VA support-scope section covering workspace administration, web operations, documentation, and workflow support.
+- Technical notes for selected projects covering architecture, decisions, limitations, and personal contribution.
+- Reported project metrics are labeled with a disclosure when the measurement baseline or method is not published.
+- English and Indonesian content, responsive layout, reduced-motion support, and dark/light themes.
+- Reviewable Firebase and API implementation excerpts linked to their source files.
+- Editable bilingual DOCX archive of Challenge, Approach, and Value & Impact for all 17 projects.
+- Static Open Graph and Twitter metadata for both profile routes, using the 1200 × 630 social cover.
+- Copy-ready README and repository About descriptions in [`repository-readmes/`](./repository-readmes/).
 
 ## Technology
 
-- React 19 and Framer Motion
-- esbuild
-- Node.js built-in HTTP server
-- Cloudinary Node.js SDK
+- React 19, JavaScript, and Framer Motion
+- esbuild for the static browser bundle
+- CSS custom properties and responsive CSS
+- Node.js scripts for building, local preview, and data checks
+- GitHub Pages for static hosting
 
-## Structure
+## Project layout
 
 ```text
 src/
   app.jsx
-  data/                         Portfolio content
-server/
-  index.js                      Local backend health endpoint
-  features/cloudinary/
-    cloudinary.js               Server-side Cloudinary helpers
+  data/
+    portfolio-profiles.js
+    projects.json
+    site-content.js
+    implementation-samples.js
 scripts/
-  build.mjs                     Static frontend build
-  dev.mjs                       Static frontend development server
-  check.mjs                     Portfolio data checks
-  cloudinary.test.mjs           Cloudinary helper tests
+  build.mjs
+  dev.mjs
+  check.mjs
+  generate-case-study-docx.mjs
+  create-case-study-docx.py
 Asset/
-  dist/                         Generated frontend assets
-  documents/                    CV PDFs and their print-ready HTML sources
+  img/
+  documents/
+repository-readmes/
+  <owner-repository>/
+    README.md
+    ABOUT.txt
 ```
 
-Cloudinary code lives under `server/`, not the browser bundle. Never import the server module from `src/` or expose `CLOUDINARY_API_SECRET` to frontend code.
-
-## Requirements
-
-- Node.js 22.9 or newer (the backend dev script uses Node's `--env-file-if-exists` option).
-- npm.
-- Cloudinary credentials for real uploads. Automated tests use dummy credentials and do not contact Cloudinary.
-
-## Setup
-
-```powershell
-npm install
-Copy-Item .env.example .env
-```
-
-Set these values in `.env` using the Cloudinary dashboard:
-
-```dotenv
-CLOUDINARY_CLOUD_NAME=
-CLOUDINARY_API_KEY=
-CLOUDINARY_API_SECRET=
-PORT=8787
-HOST=127.0.0.1
-```
-
-Keep `.env` private. It is ignored by Git. Do not paste the API secret into frontend code, browser storage, public repositories, or client-side environment variables.
+The optional `server/` directory contains a separate Node.js health endpoint and server-side Cloudinary helpers. GitHub Pages serves the portfolio frontend only; it does not run that backend.
 
 ## Run locally
 
-Start the static portfolio:
+Requirements: Node.js and npm.
 
 ```powershell
-npm run dev
-```
-
-Start the backend in a second terminal:
-
-```powershell
-npm run dev:api
-```
-
-The frontend is served at `http://localhost:4173`; the backend health endpoint is `http://127.0.0.1:8787/api/health`. Its response reports whether all Cloudinary environment variables are present, without returning their values.
-
-## Use the Cloudinary module
-
-Server-side services can import the reusable helpers:
-
-```js
-import {
-  getImageDeliveryUrl,
-  uploadImage,
-} from './features/cloudinary/cloudinary.js';
-
-const uploaded = await uploadImage('./uploads/school-logo.png', {
-  folder: 'school-project',
-});
-
-const imageUrl = getImageDeliveryUrl(uploaded.public_id, {
-  width: 800,
-  crop: 'limit',
-});
-```
-
-`uploadImage` accepts a local path, data URI, or trusted remote image URL. Validate and authorize any source supplied by users; do not make an unrestricted upload route that accepts arbitrary URLs. Cloudinary errors are allowed to propagate to the calling service so it can return an appropriate response.
-
-## Build and checks
-
-```powershell
+npm install
 npm run build
+npm run preview
+```
+
+`npm run dev` rebuilds assets first. `npm run preview` serves the last completed build without rewriting files, which is useful when browser tabs have the generated bundle open.
+
+Open [http://localhost:4173](http://localhost:4173), [http://localhost:4173/technical-va/](http://localhost:4173/technical-va/), or [http://localhost:4173/full-stack/](http://localhost:4173/full-stack/).
+
+## Validate
+
+```powershell
 npm run check
 npm run test:cloudinary
 ```
 
-## Deployment
+`npm run build` emits the optimized bundle, `.nojekyll`, a branded `404.html`, and static route shells for both profiles. The language switch updates page metadata client-side; social crawlers receive the English route metadata directly from each generated HTML file.
 
-GitHub Pages serves the static frontend only; it cannot run this Node.js backend. Deploy `server/` to a Node.js host separately, configure the three Cloudinary credentials as private environment variables on that host, and point future frontend API calls to the deployed backend origin. A public upload workflow should only be added together with its authentication, authorization, upload limits, and allowed-origin policy.
+## Publish to GitHub Pages
 
-The portfolio's custom domain is `sulistiawan.web.id`. The root `CNAME` file configures the GitHub Pages custom domain. At the domain provider, point the apex (`@`) to GitHub Pages with A records `185.199.108.153`, `185.199.109.153`, `185.199.110.153`, and `185.199.111.153`; then select this domain under the repository's GitHub Pages settings. DNS propagation is required before the custom domain becomes available.
+The GitHub Pages source for this repository should be the repository root on the publishing branch. Before publishing, run `npm run build` and include the generated `Asset/dist/` bundle, `technical-va/index.html`, `full-stack/index.html`, `.nojekyll`, and `404.html` in the same deployment. Then verify both profile URLs directly after the Pages deployment finishes:
+
+- `https://sulistiawan.web.id/technical-va/`
+- `https://sulistiawan.web.id/full-stack/`
+
+The local build creates these files but does not publish or commit them.
+
+## Editable case-study archive
+
+The bilingual project narratives are compiled from the portfolio data into
+[`Asset/documents/Portfolio-Case-Studies-EN-ID.docx`](./Asset/documents/Portfolio-Case-Studies-EN-ID.docx).
+To regenerate the document, use Node.js, Python, and `python-docx`:
+
+```powershell
+npm run docs:case-studies
+```
+
+## Contact
+
+- Portfolio: [sulistiawan.web.id](https://sulistiawan.web.id)
+- LinkedIn: [linkedin.com/in/wansulistiawan](https://www.linkedin.com/in/wansulistiawan)
+- Email: [me@sulistiawan.web.id](mailto:me@sulistiawan.web.id)
