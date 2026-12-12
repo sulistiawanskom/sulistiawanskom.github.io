@@ -1,0 +1,1 @@
+Local services platform for ride requests, food ordering, and parcel delivery. Browser app uses Firebase authentication and messaging with Netlify Functions and Firebase Admin for protected order notifications.

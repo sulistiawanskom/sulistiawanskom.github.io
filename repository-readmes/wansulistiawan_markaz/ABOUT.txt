@@ -1,0 +1,1 @@
+Public website for Yayasan Markaz Yatim Duafa Qurani, connected to separate staff ERP and attendance workflows using Firebase Realtime Database and Cloudinary. Public information is separated from authorized operational portals.

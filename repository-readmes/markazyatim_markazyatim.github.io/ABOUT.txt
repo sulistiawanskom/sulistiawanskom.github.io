@@ -1,0 +1,1 @@
+Public foundation website with separate staff ERP and attendance portals for four divisions and 18 staff. Uses Firebase Realtime Database and Cloudinary; the workflow digitization reduced monthly administrative reporting time by about 50%.

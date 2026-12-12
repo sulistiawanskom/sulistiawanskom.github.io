@@ -6,8 +6,10 @@
   "scripts": {
     "build": "node scripts/build.mjs",
     "dev": "node scripts/dev.mjs",
+    "preview": "node scripts/dev.mjs --no-build",
     "dev:api": "node --env-file-if-exists=.env server/index.js",
     "check": "node scripts/check.mjs",
+    "docs:case-studies": "node scripts/generate-case-study-docx.mjs",
     "test:cloudinary": "node --test scripts/cloudinary.test.mjs"
   },
   "dependencies": {

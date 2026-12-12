@@ -2,42 +2,47 @@
   {
     "title": "Sistem Informasi Manajemen Markaz Yatim",
     "category": "Full Stack",
+    "kind": "internal",
     "year": "2025",
     "role": "Full Stack Developer & Project Lead",
-    "description": "Aplikasi web terpadu untuk manajemen data anak asuh, operasional lintas divisi, pelaporan keuangan, dan administrasi di Yayasan Markaz Yatim Duafa Qurani.",
+    "description": "Ekosistem operasional digital Yayasan Markaz Yatim Duafa Qurani: website publik, ERP multi-portal, sistem absensi, dan alur administrasi lintas divisi.",
     "image": "./Asset/img/projects/markaz-management.webp",
     "alt": "Pratinjau dashboard sistem informasi manajemen Markaz Yatim",
-    "features": ["React", "Node.js", "MySQL", "Administrasi yayasan"],
+    "features": ["Website publik", "ERP multi-portal & absensi", "Firebase Realtime Database", "Cloudinary"],
     "links": [
+      { "label": "BUKA MARKAZ YATIM ERP", "url": "https://erp.markazyatim.my.id/" },
       { "label": "LIHAT PROFIL WAWANCELLCOMP DI GITHUB", "url": "https://github.com/wawancellcomp" }
     ],
     "caseStudy": {
-      "challenge": "Pengelolaan data anak asuh, aktivitas lintas divisi, administrasi, dan laporan keuangan membutuhkan alur yang terintegrasi.",
-      "approach": "Membangun aplikasi web dengan React, Node.js, dan MySQL untuk menyatukan alur data dan kebutuhan operasional yayasan.",
-      "outcome": "Portofolio publik menjelaskan ruang lingkup dan teknologi sistem. Metrik dampak operasional tidak dicantumkan."
+      "challenge": "Empat divisi yang mendukung 18 staf memerlukan alur administrasi, absensi, dan pelaporan tanpa catatan kertas yang tersebar.",
+      "approach": "Membangun website publik dan workspace ERP/absensi multi-portal dengan Firebase Realtime Database dan Cloudinary, lalu mendokumentasikan alur kerja melalui SOP dan panduan video.",
+      "outcome": "Digitalisasi menghilangkan catatan kertas dan memangkas waktu rekap administrasi bulanan sekitar 50%; operasional harian kini dapat dijalankan mandiri oleh kepala divisi."
     }
   },
   {
-    "title": "Wawancellcomp Enterprise POS & Inventory",
+    "title": "WAWANCELLCOMP — Offline-First POS & Inventory",
     "category": "Web App",
+    "kind": "production",
     "year": "2024",
-    "role": "Founder & Full Stack Developer",
-    "description": "Sistem Point of Sales, pelacakan stok suku cadang, servis komputer dan seluler, serta laporan operasional Wawancellcomp.",
+    "role": "Technical Consultant & Web Developer",
+    "description": "Aplikasi POS SPA offline-first untuk inventaris, harga berbasis dimensi, dan pencatatan layanan pada bisnis media digital dan ritel WAWANCELLCOMP.",
     "image": "./Asset/img/projects/wawancellcomp-pos.webp",
-    "alt": "Pratinjau dashboard Point of Sales dan inventaris Wawancellcomp",
-    "features": ["PHP", "MySQL", "JavaScript", "Penjualan & inventaris"],
+    "alt": "Pratinjau aplikasi POS offline-first WAWANCELLCOMP",
+    "features": ["Vanilla JavaScript SPA", "IndexedDB offline-first", "Harga berbasis dimensi", "300+ tiket layanan per bulan"],
     "links": [
-      { "label": "LIHAT PROFIL WAWANCELLCOMP DI GITHUB", "url": "https://github.com/wawancellcomp" }
+      { "label": "BUKA POS WAWANCELLCOMP", "url": "https://photobooth.wawancellcomp.my.id/pos.html" },
+      { "label": "PROFIL WAWANCELLCOMP DI GITHUB", "url": "https://github.com/wawancellcomp" }
     ],
     "caseStudy": {
-      "challenge": "Penjualan, inventaris suku cadang, layanan servis perangkat, dan pelaporan perlu ditangani dalam satu alur operasional.",
-      "approach": "Mengembangkan sistem POS dan inventaris berbasis PHP, MySQL, dan JavaScript untuk mendukung transaksi, servis, dan pencatatan stok.",
-      "outcome": "Portofolio publik menjelaskan modul utama dan teknologi yang digunakan. Metrik dampak operasional tidak dicantumkan."
+      "challenge": "Pencatatan inventaris, harga berdasarkan dimensi, dan ratusan tiket layanan bulanan perlu tetap berjalan saat koneksi internet tidak tersedia.",
+      "approach": "Membangun SPA POS berbasis Vanilla JavaScript dengan IndexedDB untuk mendukung alur inventaris dan transaksi secara offline-first.",
+      "outcome": "Sistem mengelola 300+ tiket layanan per bulan tanpa downtime operasional saat offline."
     }
   },
   {
     "title": "Portal Operasional & Evaluasi Lintas Divisi",
     "category": "Operasional",
+    "kind": "internal",
     "year": "2025",
     "role": "Manajer Operasional & System Architect",
     "description": "Dashboard pemantauan KPI, jadwal kerja SDM, dan koordinasi program kerja antar-divisi berbasis web.",
@@ -56,6 +61,7 @@
   {
     "title": "RESTful API Gateway & Authentication Service",
     "category": "Backend & API",
+    "kind": "concept",
     "year": "2025",
     "role": "Backend Engineer",
     "description": "Layanan backend modular dengan autentikasi token, manajemen role dan permission bertingkat, serta integrasi basis data.",
@@ -74,6 +80,7 @@
   {
     "title": "Sistem Akademik & Arsip Digital",
     "category": "Sistem Informasi",
+    "kind": "concept",
     "year": "2026",
     "role": "Full Stack Developer",
     "description": "Aplikasi pengelolaan dokumen, surat-menyurat, dan pengarsipan terpusat dengan pencarian cepat serta kontrol akses pengguna.",
@@ -92,6 +99,7 @@
   {
     "title": "Dashboard Monitoring Program & KPI",
     "category": "Frontend UI",
+    "kind": "concept",
     "year": "2024",
     "role": "Frontend Developer",
     "description": "Antarmuka ringkas untuk membaca progres program, metrik kinerja, dan ringkasan aktivitas dalam satu tampilan.",
@@ -110,24 +118,40 @@
   {
     "title": "Laundry QU — Portal Pelanggan",
     "category": "Layanan Digital",
+    "kind": "production",
     "role": "Full Stack Developer & Integrator Operasional",
-    "description": "Portal pelanggan untuk menjelajahi layanan, memperkirakan biaya, mengajukan jemput-antar, dan melacak cucian.",
+    "description": "Portal pelanggan Laundry QU yang terhubung ke workspace operasional 10 modul untuk pemesanan, informasi layanan, simulasi biaya, jemput-antar, dan pelacakan cucian.",
     "image": "./Asset/img/projects/laundry-qu.webp",
     "alt": "Halaman utama Laundry QU dengan informasi layanan dan pemesanan",
-    "features": ["Katalog layanan & simulasi harga", "Permintaan jemput-antar", "Pelacakan nota & QR", "Akun member"],
+    "features": ["Katalog & simulasi harga", "Workspace operasional 10 modul", "150+ pesanan per bulan", "Rute GPS berbasis OSRM", "Level loyalitas & e-receipt PDF"],
     "links": [
       { "label": "BUKA LAUNDRY QU", "url": "https://laundryqu.github.io/" },
       { "label": "REPOSITORI GITHUB", "url": "https://github.com/laundryqu/laundryqu.github.io" }
     ],
     "caseStudy": {
       "challenge": "Pelanggan perlu menemukan informasi layanan dan harga, mengajukan penjemputan, lalu memeriksa status cucian tanpa harus datang ke gerai.",
-      "approach": "Menyatukan katalog, simulasi biaya, permintaan kurir berbasis lokasi, dan pelacakan nota/QR dalam satu portal.",
-      "outcome": "Situs menyediakan alur layanan mandiri dari pencarian informasi hingga pelacakan pesanan. Angka dampak operasional belum tersedia untuk dipublikasikan."
+      "approach": "Menghubungkan portal pelanggan dengan workspace operasional 10 modul, rute GPS OSRM, level loyalitas, dan e-receipt PDF.",
+      "outcome": "Mengotomatisasi alur lebih dari 150 pesanan per bulan sekaligus mengurangi ketergantungan pada langganan SaaS berulang."
+    },
+    "technical": {
+      "en": {
+        "architecture": "A customer-facing web portal connects service discovery, price estimates, pickup requests, and tracking to a separate ten-module operations workspace.",
+        "decisions": "Kept the customer journey on a lightweight public site and integrated operational features such as OSRM routing and PDF receipts where staff workflows needed them.",
+        "limitations": "Routing depends on the external OSRM service; account-protected operational screens are not represented by the public customer site.",
+        "contribution": "Mapped the customer and staff workflows, implemented the portal and operational integrations, and connected the experience to Laundry QU’s day-to-day service process."
+      },
+      "id": {
+        "architecture": "Portal web pelanggan menghubungkan informasi layanan, simulasi harga, permintaan penjemputan, dan pelacakan ke workspace operasional sepuluh modul.",
+        "decisions": "Memisahkan alur pelanggan pada situs publik yang ringan, lalu mengintegrasikan fitur operasional seperti rute OSRM dan nota PDF sesuai kebutuhan staf.",
+        "limitations": "Rute bergantung pada layanan eksternal OSRM; layar operasional yang memerlukan akun tidak ditampilkan oleh situs pelanggan publik.",
+        "contribution": "Memetakan alur pelanggan dan staf, mengimplementasikan portal beserta integrasi operasional, dan menghubungkan pengalaman web dengan proses layanan Laundry QU."
+      }
     }
   },
   {
     "title": "Yayasan Markaz Yatim Duafa Qurani",
     "category": "Sistem Informasi",
+    "kind": "production",
     "role": "Pengembang Sistem Informasi",
     "description": "Situs informasi yayasan yang memperkenalkan program, berita, kegiatan, donasi, dan layanan pendidikan.",
     "image": "./Asset/img/projects/markaz-yatim.webp",
@@ -146,6 +170,7 @@
   {
     "title": "Canon-iPad Booth",
     "category": "Kreatif",
+    "kind": "production",
     "role": "Full Stack Developer",
     "description": "Situs layanan photobooth untuk melihat paket, galeri, voucher, testimoni, dan informasi pemesanan.",
     "image": "./Asset/img/projects/photoboothku.webp",
@@ -164,6 +189,7 @@
   {
     "title": "Laundry QU POS & Alur Operasional",
     "category": "Operasional",
+    "kind": "internal",
     "role": "System Analyst & Full Stack Developer",
     "description": "Aplikasi operasional laundry untuk kasir, status pengerjaan, pelunasan, piutang, inventaris, dan laporan.",
     "image": "./Asset/img/projects/laundry-qu-pos.webp",
@@ -176,12 +202,27 @@
     "caseStudy": {
       "challenge": "Proses kasir, status cucian, pembayaran, piutang, stok, dan pelaporan merupakan kebutuhan operasional yang saling berkaitan.",
       "approach": "Mengelompokkan alur transaksi dan pekerjaan ke dalam dasbor dengan modul kasir, pelacakan status, pembayaran, inventaris, karyawan, dan laporan.",
-      "outcome": "Tangkapan layar studi kasus ini menampilkan placeholder; data pelanggan, staf, dan transaksi produksi tidak dipublikasikan."
+      "outcome": "Workspace operasional 10 modul mendukung lebih dari 150 pesanan per bulan dengan rute GPS OSRM, level loyalitas, dan e-receipt PDF serta mengurangi biaya SaaS berulang."
+    },
+    "technical": {
+      "en": {
+        "architecture": "A browser-based internal workspace brings cashiering, order stages, payments, receivables, inventory, and reporting into one modular tool, backed by Firebase Realtime Database.",
+        "decisions": "Organized work around the staff’s order lifecycle and reused shared live data so operational status and payment records stay connected.",
+        "limitations": "The POS contains account-protected operational workflows; the public demo is not a substitute for testing staff access or production data.",
+        "contribution": "Analyzed the laundry workflow, built the ten-module operations workspace, and integrated order, routing, loyalty, and receipt features."
+      },
+      "id": {
+        "architecture": "Workspace internal berbasis browser menyatukan kasir, tahapan pesanan, pembayaran, piutang, inventaris, dan laporan dalam tool modular dengan Firebase Realtime Database.",
+        "decisions": "Menyusun modul mengikuti siklus pesanan staf dan memakai data live bersama agar status operasional dan pencatatan pembayaran saling terhubung.",
+        "limitations": "POS memuat alur operasional yang dilindungi akun; demo publik tidak menggantikan pengujian akses staf atau data produksi.",
+        "contribution": "Menganalisis alur laundry, membangun workspace operasional sepuluh modul, dan mengintegrasikan fitur pesanan, rute, loyalitas, serta nota."
+      }
     }
   },
   {
     "title": "Portal Informasi Yayasan & Madrasah ABM",
     "category": "Sistem Informasi",
+    "kind": "internal",
     "role": "System Analyst & Full Stack Developer",
     "description": "Portal internal untuk kebutuhan administrasi yayasan dan madrasah, tersedia pada alamat publik dengan akses masuk.",
     "image": "./Asset/img/projects/portal-abm.webp",
@@ -200,24 +241,40 @@
   {
     "title": "MarkazYatim.my.id",
     "category": "Sistem Informasi",
+    "kind": "production",
     "role": "Pengembang Sistem Informasi",
-    "description": "Alamat publik Yayasan Markaz Yatim Duafa Qurani untuk informasi program, kegiatan, pendidikan, dan donasi.",
-    "image": "./Asset/img/projects/markaz-yatim.webp",
-    "alt": "Pratinjau situs Yayasan Markaz Yatim Duafa Qurani",
-    "features": ["Informasi program & kegiatan", "Berita dan pengumuman", "Informasi donasi", "Layanan yayasan"],
+    "description": "Website publik yang terhubung dengan ERP multi-portal dan sistem absensi berbasis Firebase Realtime Database serta Cloudinary untuk 18 staf di empat divisi Yayasan Markaz Yatim Duafa Qurani.",
+    "image": "./Asset/img/projects/markaz-yatim-interactive.webp",
+    "alt": "Tampilan tur rumah 3D interaktif Yayasan Markaz Yatim Duafa Qurani",
+    "features": ["Website publik yayasan", "ERP multi-portal & absensi", "Firebase Realtime Database", "Cloudinary"],
     "links": [
       { "label": "BUKA MARKAZYATIM.MY.ID", "url": "https://markazyatim.my.id/" },
       { "label": "REPOSITORI GITHUB", "url": "https://github.com/markazyatim/markazyatim.github.io" }
     ],
     "caseStudy": {
-      "challenge": "Informasi yayasan, program pendidikan, kegiatan sosial, dan cara berdonasi perlu mudah ditemukan oleh keluarga, relawan, serta masyarakat.",
-      "approach": "Menyediakan alamat publik untuk mengakses informasi dan program Yayasan Markaz Yatim Duafa Qurani.",
-      "outcome": "Portofolio menampilkan pratinjau situs dan tautan ke alamat publik yang diberikan."
+      "challenge": "Empat divisi yang mendukung 18 staf memerlukan alur administrasi, absensi, dan pelaporan tanpa catatan kertas yang tersebar.",
+      "approach": "Membangun website publik dan ERP/absensi multi-portal berbasis Firebase Realtime Database dan Cloudinary, dengan dokumentasi SOP serta panduan video async.",
+      "outcome": "Digitalisasi menghilangkan catatan kertas dan memangkas waktu rekap bulanan sekitar 50%; kepala divisi kini menjalankan operasional harian dengan pengawasan jarak jauh ringan."
+    },
+    "technical": {
+      "en": {
+        "architecture": "A public foundation site is paired with an account-based ERP and attendance workspace using Firebase Realtime Database and Cloudinary for media workflows.",
+        "decisions": "Separated public information from staff-only operations, then documented the workflows with SOPs and async handover guides.",
+        "limitations": "ERP and attendance views require authorized access; the public website does not expose private staff records or dashboards.",
+        "contribution": "Led the system analysis and implementation across the public site, multi-portal operations workspace, attendance flow, and staff documentation."
+      },
+      "id": {
+        "architecture": "Situs publik yayasan dipasangkan dengan workspace ERP dan absensi berbasis akun yang memakai Firebase Realtime Database serta Cloudinary untuk alur media.",
+        "decisions": "Memisahkan informasi publik dari operasional khusus staf, lalu mendokumentasikan alur dengan SOP dan panduan handover async.",
+        "limitations": "Tampilan ERP dan absensi memerlukan akses terotorisasi; website publik tidak membuka data staf atau dashboard internal.",
+        "contribution": "Memimpin analisis dan implementasi sistem pada situs publik, workspace operasional multi-portal, alur absensi, dan dokumentasi staf."
+      }
     }
   },
   {
     "title": "Photoboothku POS & Booking",
     "category": "Operasional",
+    "kind": "internal",
     "role": "Full Stack Developer",
     "description": "Dasbor kasir Photoboothku untuk melihat transaksi, antrean booking, produk dan jasa, serta keranjang aktif.",
     "image": "./Asset/img/projects/photoboothku.webp",
@@ -236,24 +293,40 @@
   {
     "title": "Photoboothku StudioPro Cetak Foto",
     "category": "Kreatif",
+    "kind": "production",
     "role": "Full Stack Developer",
-    "description": "Studio foto berbasis web untuk mengimpor, mengedit, dan menyusun foto ke lembar cetak.",
-    "image": "./Asset/img/projects/photoboothku.webp",
-    "alt": "Beranda Photoboothku sebagai identitas visual untuk StudioPro Cetak Foto",
-    "features": ["Impor dan edit foto", "Pengaturan warna dan crop", "Penyusunan multi-halaman", "Ekspor dan cetak"],
+    "description": "Tool format foto dan cetak berbasis browser/WebGL untuk mengedit, mengatur crop serta layout, dan menyiapkan cetak langsung.",
+    "image": "./Asset/img/projects/photoboothku-studiopro.webp",
+    "alt": "Workspace StudioPro untuk mengedit foto dan mengatur cetak multi-halaman",
+    "features": ["WebGL berbasis browser", "Impor dan edit foto", "Preset Lightroom dan latar AI", "Pengaturan warna, crop, dan efek", "Print Studio, ekspor, dan cetak multi-halaman"],
     "links": [
       { "label": "BUKA STUDIOPRO CETAK FOTO", "url": "https://photoboothku.github.io/cetakfoto.html" },
       { "label": "REPOSITORI GITHUB", "url": "https://github.com/photoboothku/photoboothku.github.io" }
     ],
     "caseStudy": {
-      "challenge": "Pengguna memerlukan alur untuk menyiapkan, mengedit, dan mencetak beberapa foto dari satu workspace.",
-      "approach": "Studio menyediakan panel edit foto dan Print Studio dengan pengaturan lembar serta tata letak multi-halaman.",
-      "outcome": "Halaman publik menyediakan antarmuka edit dan persiapan cetak foto."
+      "challenge": "Crop foto, format layout, dan persiapan cetak rutin membutuhkan alur yang ringan dan praktis.",
+      "approach": "Membangun tool WebGL di browser dengan kontrol edit, preset, penggantian latar, Print Studio, dan pengaturan layout multi-halaman.",
+      "outcome": "Tool ini memangkas waktu edit rutin studio sekitar 70% dibandingkan alur multi-langkah Adobe Photoshop."
+    },
+    "technical": {
+      "en": {
+        "architecture": "A browser-based editing workspace uses WebGL and Canvas rendering for image adjustments, crop and layout controls, export, and multi-page print preparation.",
+        "decisions": "Kept the editing flow inside the browser so importing, adjusting, arranging, and preparing prints happen in one workspace.",
+        "limitations": "Rendering performance depends on the browser, device graphics capability, and the size of the images being edited.",
+        "contribution": "Designed and implemented the browser photo-editing workflow, including presets, crop and color controls, background tools, and Print Studio."
+      },
+      "id": {
+        "architecture": "Workspace edit berbasis browser memakai rendering WebGL dan Canvas untuk penyesuaian gambar, kontrol crop dan layout, ekspor, serta persiapan cetak multi-halaman.",
+        "decisions": "Menjaga alur edit tetap di browser agar impor, penyesuaian, penyusunan, dan persiapan cetak berlangsung dalam satu workspace.",
+        "limitations": "Performa rendering bergantung pada browser, kemampuan grafis perangkat, dan ukuran gambar yang diedit.",
+        "contribution": "Merancang dan mengimplementasikan alur edit foto di browser, termasuk preset, kontrol crop dan warna, tool latar, serta Print Studio."
+      }
     }
   },
   {
     "title": "MTS ABM — Portal Madrasah",
     "category": "Sistem Informasi",
+    "kind": "internal",
     "role": "System Analyst & Full Stack Developer",
     "description": "Portal publik untuk mengakses layanan administrasi dan informasi MTS ABM.",
     "image": "./Asset/img/projects/portal-abm.webp",
@@ -272,6 +345,7 @@
   {
     "title": "SJek — Ojek, SFood & SSend",
     "category": "Layanan Digital",
+    "kind": "interactiveDemo",
     "role": "Full Stack Developer",
     "description": "Platform untuk memesan ojek, makanan, dan pengiriman paket bersama mitra sekitar.",
     "image": "./Asset/img/projects/s-jek.webp",
@@ -285,6 +359,26 @@
       "challenge": "Pengguna memerlukan satu titik awal untuk mengakses layanan ojek, makanan, dan pengiriman.",
       "approach": "Menyajikan kategori layanan utama dan jalur akun atau pemesanan dari satu beranda.",
       "outcome": "Beranda SJek menautkan ke tiga layanan utama serta menyediakan alur masuk dan pendaftaran."
+    }
+  },
+  {
+    "title": "Pixel Ninja: The Last Seal",
+    "number": "01.3",
+    "category": "Interactive",
+    "kind": "interactiveDemo",
+    "year": "2026",
+    "role": "Game Developer",
+    "description": "A playable browser action game featuring keyboard and touch controls, multiple stages, boss encounters, and score sharing.",
+    "image": "./Asset/img/projects/pixel-ninja.webp",
+    "alt": "Pixel Ninja: The Last Seal browser game cover",
+    "features": ["JavaScript game loop", "Canvas 2D", "Keyboard & touch controls", "Playable demo"],
+    "links": [
+      { "label": "PLAY PIXEL NINJA", "url": "./game.html" }
+    ],
+    "caseStudy": {
+      "challenge": "Create a self-contained browser game that remains playable across desktop and mobile input methods.",
+      "approach": "Built a JavaScript action game with a Canvas-based rendering loop, keyboard controls, touch controls, and a staged progression system.",
+      "outcome": "The portfolio includes a playable interactive demo. It is presented as a personal project, not a client delivery."
     }
   }
 ]

@@ -1,0 +1,1 @@
+Photobooth service website with package and gallery discovery, POS and booking workflows, and StudioPro browser tools for photo editing and print preparation using JavaScript, WebGL, and Canvas.
