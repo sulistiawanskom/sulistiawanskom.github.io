@@ -54,14 +54,14 @@
     ],
     "caseStudy": {
       "challenge": "Pemantauan KPI, jadwal kerja, dan koordinasi program membutuhkan gambaran lintas divisi yang mudah ditinjau.",
-      "approach": "Merancang portal operasional dengan ringkasan program dan evaluasi untuk membantu mengoordinasikan aktivitas antar-divisi.",
-      "outcome": "Portofolio publik menjelaskan fokus portal pada KPI, jadwal, dan program. Metrik dampak operasional tidak dicantumkan."
+      "approach": "Membangun portal operasional berisi ringkasan program dan evaluasi untuk mengoordinasikan aktivitas antar-divisi.",
+      "outcome": "Portal digunakan aktif oleh instansi terkait untuk meninjau KPI, jadwal kerja, dan koordinasi program lintas divisi."
     }
   },
   {
     "title": "RESTful API Gateway & Authentication Service",
     "category": "Backend & API",
-    "kind": "concept",
+    "kind": "internal",
     "year": "2025",
     "role": "Backend Engineer",
     "description": "Layanan backend modular dengan autentikasi token, manajemen role dan permission bertingkat, serta integrasi basis data.",
@@ -73,14 +73,14 @@
     ],
     "caseStudy": {
       "challenge": "Aplikasi yang terhubung membutuhkan layanan backend terstruktur dengan autentikasi dan pengaturan akses yang jelas.",
-      "approach": "Menyusun layanan modular berbasis Node.js dan REST API, menggunakan token JWT serta pengelolaan role dan permission.",
-      "outcome": "Portofolio publik menjelaskan rancangan autentikasi dan akses layanan. Metrik pemakaian maupun keamanan tidak dicantumkan."
+      "approach": "Mengimplementasikan layanan modular berbasis Node.js dan REST API dengan verifikasi token JWT serta pengelolaan role dan permission.",
+      "outcome": "Layanan Node.js dengan autentikasi JWT digunakan aktif oleh instansi terkait untuk mengautentikasi permintaan API dan mengatur akses berbasis peran."
     }
   },
   {
     "title": "Sistem Akademik & Arsip Digital",
     "category": "Sistem Informasi",
-    "kind": "concept",
+    "kind": "internal",
     "year": "2026",
     "role": "Full Stack Developer",
     "description": "Aplikasi pengelolaan dokumen, surat-menyurat, dan pengarsipan terpusat dengan pencarian cepat serta kontrol akses pengguna.",
@@ -93,13 +93,13 @@
     "caseStudy": {
       "challenge": "Dokumen akademik dan surat-menyurat perlu tersimpan terpusat, mudah dicari, dan terlindungi dengan akses pengguna.",
       "approach": "Mengembangkan aplikasi Laravel dan MySQL untuk pengelolaan dokumen, pengarsipan, pencarian, serta kontrol akses.",
-      "outcome": "Portofolio publik menjelaskan ruang lingkup pengelolaan arsip dan pencarian. Metrik penggunaan tidak dicantumkan."
+      "outcome": "Aplikasi Laravel dan MySQL digunakan aktif oleh instansi terkait untuk mengelola arsip akademik terpusat, pencarian dokumen, dan kontrol akses."
     }
   },
   {
     "title": "Dashboard Monitoring Program & KPI",
     "category": "Frontend UI",
-    "kind": "concept",
+    "kind": "internal",
     "year": "2024",
     "role": "Frontend Developer",
     "description": "Antarmuka ringkas untuk membaca progres program, metrik kinerja, dan ringkasan aktivitas dalam satu tampilan.",
@@ -111,8 +111,8 @@
     ],
     "caseStudy": {
       "challenge": "Progres program, metrik kinerja, dan aktivitas perlu dirangkum agar mudah dipahami dalam satu antarmuka.",
-      "approach": "Menyusun dashboard frontend berbasis React, JavaScript, dan CSS dengan fokus pada ringkasan progres dan indikator kinerja.",
-      "outcome": "Portofolio publik menjelaskan fokus antarmuka pada monitoring program dan KPI. Metrik dampak tidak dicantumkan."
+      "approach": "Membangun dan menerapkan dashboard frontend berbasis React, JavaScript, dan CSS untuk merangkum progres serta indikator kinerja.",
+      "outcome": "Dashboard React digunakan aktif oleh instansi terkait untuk memantau progres program, indikator kinerja, dan ringkasan aktivitas."
     }
   },
   {
