@@ -102,11 +102,11 @@ assert.equal(portfolioProfiles['technical-va'].cvFiles.en.profile, 'technicalVir
 assert.equal(portfolioProfiles['full-stack'].cvFiles.en.profile, 'fullStackDeveloper');
 assert.equal(
   portfolioProfiles['full-stack'].cvFiles.en.href,
-  './Asset/documents/Sulistiawan_ATS_Resume_FullStack_Developer_EN-v1.docx',
+  './Asset/documents/Sulistiawan_FullStack_Developer_Resume.pdf',
 );
 assert.equal(
   portfolioProfiles['full-stack'].cvFiles.id.href,
-  './Asset/documents/Sulistiawan_Terjemahan_Resume_TechVA_dan_FSD_ID.docx',
+  './Asset/documents/Sulistiawan_Resume_TechVA_dan_FSD_ID.pdf',
 );
 assert(portfolioProfiles['full-stack'].content.en.skills.includes('REST APIs · JSON · Webhooks'));
 assert(portfolioProfiles['full-stack'].content.id.skills.includes('REST API · JSON · Webhook'));
@@ -148,11 +148,11 @@ for (const language of ['en', 'id']) {
 
 assert.equal(
   siteContent.en.experience.find(({ company }) => company === 'WAWANCELLCOMP').workMode,
-  'Async Technical Advisor (<2 hrs/wk, Non-Overlapping)',
+  'Async advisory · <2 hrs/week (Non-Overlapping)',
 );
 assert.equal(
   siteContent.id.experience.find(({ company }) => company === 'WAWANCELLCOMP').workMode,
-  'Advisory Teknis Async (<2 jam/minggu, tanpa overlap)',
+  'Advisory asinkron · <2 jam/minggu (non-overlapping)',
 );
 for (const language of ['en', 'id']) {
   const highlights = siteContent[language].experience
