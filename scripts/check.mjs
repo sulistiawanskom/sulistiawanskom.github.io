@@ -67,8 +67,8 @@ for (const [profileId, profile] of Object.entries(portfolioProfiles)) {
   assert.equal(resolvePortfolioProfile(profile.path), profileId);
   assert(profile.seo.title && profile.seo.description && profile.seo.imageAlt);
   assert(profile.featuredProjectTitles.length === 3);
-  assert(profile.cvFiles.en.href.endsWith('.docx'));
-  assert(profile.cvFiles.id.href.endsWith('.docx'));
+  assert(profile.cvFiles.en.href.endsWith('.pdf'));
+  assert(profile.cvFiles.id.href.endsWith('.pdf'));
   await Promise.all([
     access(resolve(profile.cvFiles.en.href.replace(/^\.\//, ''))),
     access(resolve(profile.cvFiles.id.href.replace(/^\.\//, ''))),

@@ -81,13 +81,13 @@ export const portfolioProfiles = {
     cvFiles: {
       en: {
         profile: 'technicalVirtualAssistant',
-        href: './Asset/documents/Sulistiawan_ATS_Resume_Tech_VA_FullTime_EN-v16.docx',
-        filename: 'Sulistiawan_Technical_Virtual_Assistant_Resume_EN.docx',
+        href: './Asset/documents/Sulistiawan_Technical_Virtual_Assistant_Resume.pdf',
+        filename: 'Sulistiawan_Technical_Virtual_Assistant_Resume.pdf',
       },
       id: {
         profile: 'technicalVirtualAssistant',
-        href: './Asset/documents/Sulistiawan_Terjemahan_Resume_TechVA_dan_FSD_ID.docx',
-        filename: 'Sulistiawan_Resume_TechVA_dan_FSD_ID.docx',
+        href: './Asset/documents/Sulistiawan_Resume_TechVA_dan_FSD_ID.pdf',
+        filename: 'Sulistiawan_Resume_TechVA_dan_FSD_ID.pdf',
       },
     },
     seo: {
@@ -228,12 +228,12 @@ export const portfolioProfiles = {
     cvFiles: {
       en: {
         profile: 'fullStackDeveloper',
-        href: './Asset/documents/Sulistiawan_ATS_Resume_FullStack_Developer_EN-v1.docx',
+        href: './Asset/documents/Sulistiawan_FullStack_Developer_Resume.pdf',
         filename: 'Sulistiawan_ATS_Resume_FullStack_Developer_EN-v1.docx',
       },
       id: {
         profile: 'fullStackDeveloper',
-        href: './Asset/documents/Sulistiawan_Terjemahan_Resume_TechVA_dan_FSD_ID.docx',
+        href: './Asset/documents/Sulistiawan_Resume_TechVA_dan_FSD_ID.pdf',
         filename: 'Sulistiawan_Terjemahan_Resume_TechVA_dan_FSD_ID.docx',
       },
     },
@@ -291,7 +291,7 @@ export const portfolioProfiles = {
         ],
         contactEyebrow: 'LET’S BUILD A USEFUL SYSTEM',
         contactIntro: 'Available for remote full-stack work focused on practical web applications, internal tools, API integrations, and maintainable delivery. Based in GMT+7 with flexible overlap.',
-        cvTypes: { fullStackDeveloper: 'Full Stack Developer · English (DOCX)' },
+        cvTypes: { fullStackDeveloper: 'Full Stack Developer · English (PDF)' },
       },
       id: {
         availability: 'TERBUKA · FULL STACK & SISTEM WEB',
@@ -329,7 +329,7 @@ export const portfolioProfiles = {
         ],
         contactEyebrow: 'MARI BANGUN SISTEM YANG BERGUNA',
         contactIntro: 'Terbuka untuk pekerjaan full-stack remote yang berfokus pada aplikasi web praktis, tools internal, integrasi API, dan delivery yang mudah dipelihara. Berbasis GMT+7 dengan waktu kolaborasi fleksibel.',
-        cvTypes: { fullStackDeveloper: 'Full Stack Developer · Indonesia (DOCX)' },
+        cvTypes: { fullStackDeveloper: 'Full Stack Developer · Indonesia (PDF)' },
       },
     },
   },
