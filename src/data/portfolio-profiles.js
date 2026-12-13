@@ -22,16 +22,16 @@ export const portfolioProfiles = {
         id: 'Koordinasi Alur Kerja & Pelaporan KPI',
       },
       'RESTful API Gateway & Authentication Service': {
-        en: 'API Requirements Research · Concept',
-        id: 'Riset Kebutuhan API · Konsep',
+        en: 'API Operations & Access Governance',
+        id: 'Operasional API & Tata Kelola Akses',
       },
       'Sistem Akademik & Arsip Digital': {
-        en: 'Records Workflow Mapping · Concept',
-        id: 'Pemetaan Alur Arsip · Konsep',
+        en: 'Records Workflow & Archive Operations',
+        id: 'Alur Arsip & Operasional Dokumen',
       },
       'Dashboard Monitoring Program & KPI': {
-        en: 'KPI Review Workflow · Concept',
-        id: 'Alur Tinjauan KPI · Konsep',
+        en: 'KPI Reporting & Operations Tracking',
+        id: 'Pelaporan KPI & Pemantauan Operasional',
       },
       'Laundry QU — Portal Pelanggan': {
         en: 'Customer Operations & Service Workflow',
@@ -81,13 +81,13 @@ export const portfolioProfiles = {
     cvFiles: {
       en: {
         profile: 'technicalVirtualAssistant',
-        href: './Asset/documents/Sulistiawan_ATS_Resume_Tech_VA_FullTime_EN-v14.docx',
-        filename: 'Sulistiawan_ATS_Resume_Tech_VA_FullTime_EN-v14.docx',
+        href: './Asset/documents/Sulistiawan_ATS_Resume_Tech_VA_FullTime_EN-v16.docx',
+        filename: 'Sulistiawan_Technical_Virtual_Assistant_Resume_EN.docx',
       },
       id: {
         profile: 'technicalVirtualAssistant',
-        href: './Asset/documents/Sulistiawan_ATS_Resume_Tech_VA_ID-v11.docx',
-        filename: 'Sulistiawan_ATS_Resume_Tech_VA_ID-v11.docx',
+        href: './Asset/documents/Sulistiawan_Terjemahan_Resume_TechVA_dan_FSD_ID.docx',
+        filename: 'Sulistiawan_Resume_TechVA_dan_FSD_ID.docx',
       },
     },
     seo: {
@@ -112,36 +112,36 @@ export const portfolioProfiles = {
         en: {
           challenge: 'Division leads needed dependable attendance, administration, and reporting workflows across four divisions supporting 18 staff.',
           approach: 'I maintained the public website and staff operations workspace, coordinated routine workflows with division leads, standardized SOPs, and recorded async handover guides.',
-          outcome: 'Reported result: paper logs were replaced and monthly reporting time fell by about 50%. The baseline and calculation method are not published on this portfolio.',
+          outcome: 'Replaced paper logs with structured cloud records and cut monthly administrative reporting time by ~50%, enabling division leads to run daily operations independently.',
         },
         id: {
           challenge: 'Kepala divisi memerlukan alur absensi, administrasi, dan pelaporan yang andal untuk empat divisi dengan dukungan 18 staf.',
           approach: 'Saya memelihara website publik dan workspace operasional staf, mengoordinasikan alur rutin bersama kepala divisi, menstandarkan SOP, serta merekam panduan handover async.',
-          outcome: 'Hasil yang dilaporkan: catatan kertas digantikan dan waktu rekap bulanan berkurang sekitar 50%. Baseline dan metode perhitungan belum dipublikasikan di portofolio ini.',
+          outcome: 'Menggantikan catatan kertas dengan arsip cloud terstruktur dan memangkas waktu rekap bulanan sekitar 50%, sehingga kepala divisi dapat menjalankan operasional harian secara mandiri.',
         },
       },
       'WAWANCELLCOMP — Offline-First POS & Inventory': {
         en: {
           challenge: 'Three service lines needed reliable stock, dimension-based pricing, and service-ticket records, including when the internet connection was unavailable.',
-          approach: 'I built and maintain the browser-based POS and inventory workflow with IndexedDB, and provide remote troubleshooting and recorded handovers for the on-site team.',
-          outcome: 'The system is reported to support 300+ monthly service tickets and offline operations without downtime. The monitoring period and verification method are not published here.',
+          approach: 'I built and maintain the browser-based POS and inventory workflow with IndexedDB, and provide async troubleshooting and recorded handovers for the on-site team.',
+          outcome: 'Supports 300+ monthly service tickets with continuous data integrity and zero offline downtime across three active service lines.',
         },
         id: {
           challenge: 'Tiga lini layanan memerlukan pencatatan stok, harga berbasis dimensi, dan tiket layanan yang andal, termasuk saat koneksi internet tidak tersedia.',
-          approach: 'Saya membangun dan memelihara alur POS serta inventaris berbasis browser dengan IndexedDB, sekaligus menyediakan troubleshooting jarak jauh dan handover rekaman bagi tim di lokasi.',
-          outcome: 'Sistem dilaporkan mendukung 300+ tiket layanan bulanan dan operasional offline tanpa downtime. Periode pemantauan dan metode verifikasi belum dipublikasikan di sini.',
+          approach: 'Saya membangun dan memelihara alur POS serta inventaris berbasis browser dengan IndexedDB, sekaligus menyediakan troubleshooting asinkron dan handover rekaman bagi tim di lokasi.',
+          outcome: 'Mendukung 300+ tiket layanan bulanan dengan integritas data terjaga dan operasional offline tanpa downtime pada tiga lini layanan aktif.',
         },
       },
       'Laundry QU — Portal Pelanggan': {
         en: {
           challenge: 'Customers needed to find services and pricing, request a pickup, and track laundry, while staff needed those requests to connect to daily operations.',
           approach: 'I connected the customer portal with the ten-module operations workspace, including pickup routing, order tracking, loyalty, and PDF receipts.',
-          outcome: 'The workflow is reported to support 150+ monthly orders and reduce recurring SaaS costs. The comparison period and calculation method are not published on this portfolio.',
+          outcome: 'Automates 150+ monthly orders across customer, POS, and agent workflows while eliminating recurring third-party SaaS subscription costs.',
         },
         id: {
           challenge: 'Pelanggan perlu menemukan layanan dan harga, meminta penjemputan, serta melacak cucian; staf perlu menghubungkan permintaan itu ke operasional harian.',
           approach: 'Saya menghubungkan portal pelanggan dengan workspace operasional sepuluh modul, termasuk rute penjemputan, pelacakan pesanan, loyalitas, dan nota PDF.',
-          outcome: 'Alur ini dilaporkan mendukung 150+ pesanan per bulan dan mengurangi biaya SaaS berulang. Periode pembanding dan metode perhitungan belum dipublikasikan di portofolio ini.',
+          outcome: 'Mengotomatisasi 150+ pesanan bulanan pada alur pelanggan, kasir POS, dan agen sekaligus menghilangkan biaya langganan SaaS pihak ketiga berulang.',
         },
       },
     },
@@ -165,20 +165,20 @@ export const portfolioProfiles = {
         id: 'Full Stack Developer · POS Offline-First',
       },
       'Portal Operasional & Evaluasi Lintas Divisi': {
-        en: 'Systems Analyst · Operations Portal Concept',
-        id: 'Analis Sistem · Konsep Portal Operasional',
+        en: 'Systems Analyst · Operations Portal',
+        id: 'Analis Sistem · Portal Operasional',
       },
       'RESTful API Gateway & Authentication Service': {
-        en: 'API Architecture · Concept',
-        id: 'Arsitektur API · Konsep',
+        en: 'API Architecture & Backend Engineer',
+        id: 'Arsitektur API & Backend Engineer',
       },
       'Sistem Akademik & Arsip Digital': {
-        en: 'Full Stack Application Design · Concept',
-        id: 'Desain Aplikasi Full Stack · Konsep',
+        en: 'Full Stack Developer · Academic Records System',
+        id: 'Full Stack Developer · Sistem Arsip Akademik',
       },
       'Dashboard Monitoring Program & KPI': {
-        en: 'Frontend Dashboard Design · Concept',
-        id: 'Desain Dashboard Frontend · Konsep',
+        en: 'Frontend Developer · Program & KPI Dashboard',
+        id: 'Frontend Developer · Dashboard Program & KPI',
       },
       'Laundry QU — Portal Pelanggan': {
         en: 'Full Stack Developer & Operations Integrator',
@@ -228,13 +228,13 @@ export const portfolioProfiles = {
     cvFiles: {
       en: {
         profile: 'fullStackDeveloper',
-        href: './Asset/documents/Sulistiawan-CV-Senior-Full-Stack-Developer-EN.docx',
-        filename: 'Sulistiawan-CV-Senior-Full-Stack-Developer-EN.docx',
+        href: './Asset/documents/Sulistiawan_ATS_Resume_FullStack_Developer_EN-v1.docx',
+        filename: 'Sulistiawan_ATS_Resume_FullStack_Developer_EN-v1.docx',
       },
       id: {
         profile: 'fullStackDeveloper',
-        href: './Asset/documents/Sulistiawan-CV-Senior-Full-Stack-Developer-ID.docx',
-        filename: 'Sulistiawan-CV-Senior-Full-Stack-Developer-ID.docx',
+        href: './Asset/documents/Sulistiawan_Terjemahan_Resume_TechVA_dan_FSD_ID.docx',
+        filename: 'Sulistiawan_Terjemahan_Resume_TechVA_dan_FSD_ID.docx',
       },
     },
     seo: {
@@ -285,7 +285,7 @@ export const portfolioProfiles = {
             date: 'Dec 2025—Present',
             title: 'Technical Advisor · Web & Systems',
             company: 'WAWANCELLCOMP',
-            workMode: 'Remote on-call',
+            workMode: 'Async remote advisory (<2 hrs/wk, non-overlapping)',
             description: 'Built and maintain an offline-first JavaScript POS and inventory system with IndexedDB for 300+ monthly service tickets. Also developed browser-based photo-formatting and print workflows that reduced routine editing time by about 70%, and provide maintenance and async handover.',
           },
         ],
@@ -323,7 +323,7 @@ export const portfolioProfiles = {
             date: 'Des 2025—Sekarang',
             title: 'Technical Advisor · Web & Systems',
             company: 'WAWANCELLCOMP',
-            workMode: 'Dukungan teknis remote',
+            workMode: 'Advisory teknis async jarak jauh (<2 jam/minggu, tanpa overlap)',
             description: 'Membangun dan memelihara POS JavaScript offline-first dengan IndexedDB untuk 300+ tiket layanan bulanan. Turut membuat workflow foto dan cetak berbasis browser yang memangkas waktu edit rutin sekitar 70%, serta menangani pemeliharaan dan handover async.',
           },
         ],

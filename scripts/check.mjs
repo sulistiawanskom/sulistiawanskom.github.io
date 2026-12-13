@@ -25,7 +25,7 @@ assert(projects.every((project) =>
 ));
 assert.deepEqual(
   new Set(projects.map(({ kind }) => kind)),
-  new Set(['production', 'internal', 'concept', 'interactiveDemo']),
+  new Set(['production', 'internal', 'interactiveDemo']),
 );
 await Promise.all(
   projects.map(({ image }) => access(resolve(image.replace(/^\.\//, '')))),
@@ -100,11 +100,70 @@ assert.equal(resolvePortfolioProfile('/full-stack/'), 'full-stack');
 assert.equal(resolvePortfolioProfile('/technical-va/'), 'technical-va');
 assert.equal(portfolioProfiles['technical-va'].cvFiles.en.profile, 'technicalVirtualAssistant');
 assert.equal(portfolioProfiles['full-stack'].cvFiles.en.profile, 'fullStackDeveloper');
+assert.equal(
+  portfolioProfiles['full-stack'].cvFiles.en.href,
+  './Asset/documents/Sulistiawan_ATS_Resume_FullStack_Developer_EN-v1.docx',
+);
+assert.equal(
+  portfolioProfiles['full-stack'].cvFiles.id.href,
+  './Asset/documents/Sulistiawan_Terjemahan_Resume_TechVA_dan_FSD_ID.docx',
+);
 assert(portfolioProfiles['full-stack'].content.en.skills.includes('REST APIs · JSON · Webhooks'));
 assert(portfolioProfiles['full-stack'].content.id.skills.includes('REST API · JSON · Webhook'));
+const fullStackWorkMode = portfolioProfiles['full-stack'].content.en.experience.find(
+  ({ company }) => company === 'WAWANCELLCOMP',
+).workMode;
+const fullStackWorkModeId = portfolioProfiles['full-stack'].content.id.experience.find(
+  ({ company }) => company === 'WAWANCELLCOMP',
+).workMode;
+assert.equal(fullStackWorkMode, 'Async remote advisory (<2 hrs/wk, non-overlapping)');
+assert.equal(fullStackWorkModeId, 'Advisory teknis async jarak jauh (<2 jam/minggu, tanpa overlap)');
+for (const title of [
+  'Portal Operasional & Evaluasi Lintas Divisi',
+  'RESTful API Gateway & Authentication Service',
+  'Sistem Akademik & Arsip Digital',
+  'Dashboard Monitoring Program & KPI',
+]) {
+  const role = portfolioProfiles['full-stack'].projectRoles[title];
+  assert.doesNotMatch(`${role.en} ${role.id}`, /concept|konsep/i);
+}
+for (const [title, stack] of [
+  ['RESTful API Gateway & Authentication Service', /Node\.js|JWT/],
+  ['Sistem Akademik & Arsip Digital', /Laravel|MySQL/],
+  ['Dashboard Monitoring Program & KPI', /React/],
+]) {
+  const project = projects.find((item) => item.title === title);
+  assert.equal(project.kind, 'internal');
+  assert.match(project.caseStudy.outcome, /digunakan aktif/i);
+  const english = localizeProject(project, 'en');
+  const englishContent = `${english.title} ${english.description} ${english.features.join(' ')} ${english.caseStudy.outcome}`;
+  assert.match(englishContent, stack);
+  assert.match(english.caseStudy.outcome, /actively used/i);
+  assert.doesNotMatch(englishContent, /concept/i);
+}
 const markazCaseStudy = projects.find(({ title }) => title === 'MarkazYatim.my.id');
 for (const language of ['en', 'id']) {
   assert(localizeProject(markazCaseStudy, language).technical.architecture);
+}
+
+assert.equal(
+  siteContent.en.experience.find(({ company }) => company === 'WAWANCELLCOMP').workMode,
+  'Async Technical Advisor (<2 hrs/wk, Non-Overlapping)',
+);
+assert.equal(
+  siteContent.id.experience.find(({ company }) => company === 'WAWANCELLCOMP').workMode,
+  'Advisory Teknis Async (<2 jam/minggu, tanpa overlap)',
+);
+for (const language of ['en', 'id']) {
+  const highlights = siteContent[language].experience
+    .map(({ highlights }) => highlights.join(' '))
+    .join(' ');
+  assert.doesNotMatch(highlights, /baseline|not published here|belum dipublikasikan di sini/i);
+}
+const projectActivity2026 = siteContent.en.experience
+  .find(({ company }) => company === 'WAWANCELLCOMP').highlights.join(' ');
+for (const projectName of ['Laundry QU', 'WAWANCELLCOMP', 'Photoboothku']) {
+  assert(projectActivity2026.includes(projectName));
 }
 
 for (const language of ['en', 'id']) {
