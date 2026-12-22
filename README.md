@@ -24,6 +24,7 @@ Two focused portfolio experiences for **Sulistiawan**: Technical VA / Operations
 - CSS custom properties and responsive CSS
 - Node.js scripts for building, local preview, and data checks
 - GitHub Pages for static hosting
+- Firebase and Cloudinary for backend
 
 ## Project layout
 
