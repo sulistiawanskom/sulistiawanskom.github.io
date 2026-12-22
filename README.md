@@ -99,3 +99,4 @@ npm run docs:case-studies
 - Portfolio: [sulistiawan.web.id](https://sulistiawan.web.id)
 - LinkedIn: [linkedin.com/in/wansulistiawan](https://www.linkedin.com/in/wansulistiawan)
 - Email: [me@sulistiawan.web.id](mailto:me@sulistiawan.web.id)
+- Whatsapp : [@wansulistiawan](https://wa.me/6285261804096)
